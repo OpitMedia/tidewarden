@@ -1,0 +1,131 @@
+{
+  "results": [
+    {
+      "name": "game boots with WebGL2",
+      "ok": true,
+      "detail": "chunks meshed with geometry"
+    },
+    {
+      "name": "title screen is visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the terrain is drawn without WebGL errors",
+      "ok": true,
+      "detail": "411420 vertices, GL error 0"
+    },
+    {
+      "name": "the rendered frame is a detailed image, not a flat fill",
+      "ok": true,
+      "detail": "589024 bytes of PNG"
+    },
+    {
+      "name": "play begins and HUD shows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pointer lock captured",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WASD moves the player",
+      "ok": true,
+      "detail": "moved 1.23 blocks"
+    },
+    {
+      "name": "solid blocks stop the player",
+      "ok": true,
+      "detail": "stopped at z=70.44"
+    },
+    {
+      "name": "raycast finds a block under the crosshair",
+      "ok": true,
+      "detail": "block 10 at 52,31,34"
+    },
+    {
+      "name": "holding LMB breaks the block",
+      "ok": true,
+      "detail": "block now 0, mined 1"
+    },
+    {
+      "name": "mining scores and yields a block",
+      "ok": true,
+      "detail": "score 2"
+    },
+    {
+      "name": "RMB places a block and spends inventory",
+      "ok": true,
+      "detail": "placed 1, limestone 23, pointer lock true, cell was 0"
+    },
+    {
+      "name": "tide raises the whole sea six blocks",
+      "ok": true,
+      "detail": "24.0 → 30.4"
+    },
+    {
+      "name": "high tide submerges the streets",
+      "ok": true,
+      "detail": "sea 30.4, head under true"
+    },
+    {
+      "name": "breath drains under water",
+      "ok": true,
+      "detail": "oxygen 97.5"
+    },
+    {
+      "name": "an airstone refills breath below the tide",
+      "ok": true,
+      "detail": "oxygen 43.1"
+    },
+    {
+      "name": "E rings the bell you stand beside",
+      "ok": true,
+      "detail": "bells 1/6 after The Arch Bell"
+    },
+    {
+      "name": "a rung bell raises max breath",
+      "ok": true,
+      "detail": "max oxygen 114"
+    },
+    {
+      "name": "ringing the Great Bell wins the run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "win card names the win",
+      "ok": true,
+      "detail": "THE TIDE ANSWERS"
+    },
+    {
+      "name": "R restarts to a fresh atoll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "running out of breath loses the run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lose card says the sea kept you",
+      "ok": true,
+      "detail": "THE SEA KEPT YOU"
+    },
+    {
+      "name": "the frame loop keeps running without stalling",
+      "ok": true,
+      "detail": "4.0 fps at 960x540 under SwiftShader (CPU only; a GPU browser is far faster)"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failures": [],
+  "errors": []
+}

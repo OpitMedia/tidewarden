@@ -1,0 +1,6 @@
+[
+  { "name": "1-title.jpg", "query": "?shot=title&seed=7", "shows": "the cover: the atoll at dawn behind the title, the drowned city and the Bellspire on the skyline" },
+  { "name": "2-city.jpg", "query": "?shot=play&seed=7", "shows": "low tide on the drowned city's terrace: HUD tide dial, breath, bell compass, two bells rung" },
+  { "name": "3-flood.jpg", "query": "?shot=flood&seed=7", "shows": "the twist at work: the flood half-covers the streets, an airstone pocket glowing, three bells rung" },
+  { "name": "4-summit.jpg", "query": "?shot=climax&seed=7", "shows": "the climax: all six bells rung, the Great Bell and the atoll seen from the Bellspire's crown" }
+]

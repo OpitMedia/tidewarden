@@ -1,0 +1,63 @@
+name: screenshot-and-playtest
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  desktop-chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright Chromium (desktop, Xvfb)
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          mkdir -p test-results screenshots
+
+      - name: Serve the game
+        run: |
+          node serve.ts --port 8080 > serve.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:8080/index.html > /dev/null; then echo "server up"; break; fi
+            sleep 0.5
+          done
+
+      - name: Capture the four judged screenshots
+        run: npm run capture
+
+      - name: Play-test in real desktop Chromium
+        run: npm run test
+
+      - name: Build the dossier the judge reads
+        run: npm run build
+
+      - name: Verify the screenshot budget and dimensions
+        run: |
+          node -e '
+          const fs=require("fs");
+          const files=fs.readdirSync("screenshots").filter(f=>/\.(jpe?g|png)$/i.test(f));
+          console.log("screenshots:", files.length);
+          if(files.length<3||files.length>4) throw new Error("need 3 or 4 screenshots");
+          for(const f of files){const s=fs.statSync("screenshots/"+f).size;console.log(f,s);if(s>262144)throw new Error(f+" over 256 KiB");}
+          if(!fs.existsSync("out/dossier.json"))throw new Error("no dossier");
+          console.log("dossier bytes:",fs.statSync("out/dossier.json").size);
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tidewarden-shots
+          path: |
+            screenshots/
+            test-results/
+            out/dossier.json
+            serve.log
+          if-no-files-found: warn

@@ -37,7 +37,7 @@ for (const shot of shots) {
   await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 90000 });
   await page.waitForTimeout(900);
   const path = new URL(`../screenshots/${shot.name}`, import.meta.url).pathname;
-  await page.screenshot({ path, type: 'jpeg', quality: 90 });
+  await page.screenshot({ path, type: 'jpeg', quality: 86 });
   const size = statSync(path).size;
   const dims = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
   report.push({ name: shot.name, bytes: size, viewport: dims, query: shot.query });

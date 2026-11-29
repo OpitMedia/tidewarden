@@ -480,7 +480,7 @@ export class Game {
       this.stats.salt = 11;
       this.stats.mined = 58;
       this.world.airstones.push({ x: 62, y: 27, z: 42 }, { x: 66, y: 27, z: 37 });
-      this.camOverride = { pos: [56.5, 31.6, 48.5], target: [66, 28, 40], fov: 72 };
+      this.camOverride = { pos: [56.5, 31.6, 48.5], target: [68, 30, 38], fov: 68 };
     } else if (name === 'climax') {
       // the crown of the Bellspire: the Great Bell in frame, the whole atoll beyond it
       p.pos = [64.5, 59.2, 64.5];
@@ -494,7 +494,7 @@ export class Game {
       this.stats.salt = 14;
       this.stats.mined = 132;
       this.beam = 1;
-      this.camOverride = { pos: [74.5, 63.2, 74.5], target: [56, 38, 42], fov: 66 };
+      this.camOverride = { pos: [80, 66, 84], target: [62, 57, 58], fov: 62 };
     }
   }
 

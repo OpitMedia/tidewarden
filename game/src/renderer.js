@@ -91,6 +91,23 @@ uniform vec3 uFogColor;
 uniform float uHighTide;
 uniform float uTime;
 uniform vec3 uDeepWater;
+uniform sampler2DShadow uShadow;
+uniform mat4 uLightVP;
+uniform float uShadowOn;
+
+float sunShadow(vec4 lightPos, float ndl){
+  vec3 p = lightPos.xyz / lightPos.w * 0.5 + 0.5;
+  if (p.x < 0.001 || p.x > 0.999 || p.y < 0.001 || p.y > 0.999 || p.z > 0.999) return 1.0;
+  float bias = max(0.0016 * (1.0 - ndl), 0.0007);
+  if (uShadowOn < 0.5) return 1.0;
+  float s = 0.0;
+  for (int x = -1; x <= 1; x++) {
+    for (int y = -1; y <= 1; y++) {
+      s += texture(uShadow, vec3(p.xy + vec2(float(x), float(y)) * 0.0018, p.z - bias));
+    }
+  }
+  return s / 9.0;
+}
 out vec4 outColor;
 
 float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
@@ -101,8 +118,10 @@ void main(){
   float sky = 0.22 + vSky * 0.78;
   vec3 warmSun = vec3(1.10, 1.00, 0.86);
   vec3 coolShadow = vec3(0.84, 0.92, 1.02);
-  vec3 col = vColor * (0.40 + sky * 0.26) * coolShadow;
-  col += vColor * warmSun * sun * (0.46 + vSky * 0.52);
+  vec4 lightPos = uLightVP * vec4(vWorld, 1.0);
+  float shadow = sunShadow(lightPos, sun);
+  vec3 col = vColor * (0.34 + sky * 0.24) * coolShadow;
+  col += vColor * warmSun * sun * (0.46 + vSky * 0.52) * shadow;
   col *= 0.56 + 0.44 * vAO;
 
   // a touch of saturation, so limestone, coral and moss keep their identities
@@ -125,6 +144,9 @@ void main(){
   float wrack = smoothstep(0.62, 0.06, abs(vWorld.y - uHighTide)) * (1.0 - an.y) * smoothstep(0.35, 0.8, vSky);
   col *= 1.0 - 0.20 * wrack;
 
+  // soft highlight rolloff, so sunlit limestone keeps its detail
+  col = col / (col + vec3(0.86)) * 1.58;
+
   // horizontal strata, strongest on the vertical faces of pale stone
   float strata = sin(vWorld.y * 2.4 + blockTone * 9.0) * 0.045;
   col *= 1.0 + strata * (1.0 - an.y) * smoothstep(0.3, 0.9, vSky);
@@ -144,6 +166,7 @@ void main(){
   fog = pow(fog, 1.7);
   vec3 fogCol = uFogColor * mix(vec3(1.02,0.98,0.93), vec3(1.0), smoothstep(20.0, 55.0, vWorld.y));
   col = mix(col, fogCol, clamp(fog, 0.0, 0.80));
+  col = col / (col + vec3(0.95)) * 1.62;
   outColor = vec4(col, 1.0);
 }`;
 
@@ -265,6 +288,15 @@ void main(){
   outColor = vec4(col * a, a);
 }`;
 
+const DEPTH_VS = `#version 300 es
+in vec3 aPos;
+uniform mat4 uLightVP;
+void main(){ gl_Position = uLightVP * vec4(aPos, 1.0); }`;
+
+const DEPTH_FS = `#version 300 es
+precision mediump float;
+void main(){}`;
+
 const LINE_VS = `#version 300 es
 in vec3 aPos;
 uniform mat4 uViewProj;
@@ -328,6 +360,15 @@ export function lookAt(eye, center, up) {
   ]);
 }
 
+export function ortho(l, r, b, t, n, f) {
+  return new Float32Array([
+    2 / (r - l), 0, 0, 0,
+    0, 2 / (t - b), 0, 0,
+    0, 0, -2 / (f - n), 0,
+    -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1,
+  ]);
+}
+
 export function multiply(a, b) {
   const o = new Float32Array(16);
   for (let c = 0; c < 4; c++) {
@@ -382,11 +423,13 @@ export class Renderer {
     this.height = canvas.height;
 
     this.skyProg = this.program(SKY_VS, SKY_FS);
-    this.terrainProg = this.program(TERRAIN_VS, TERRAIN_FS);
+    this.terrainProg = this.program(TERRAIN_VS, TERRAIN_FS, [[0, 'aPos']]);
     this.waterProg = this.program(WATER_VS, WATER_FS);
     this.partProg = this.program(PART_VS, PART_FS);
     this.lineProg = this.program(LINE_VS, LINE_FS);
     this.domeProg = this.program(DOME_VS, DOME_FS);
+    this.depthProg = this.program(DEPTH_VS, DEPTH_FS, [[0, 'aPos']]);
+    this.buildShadow();
     this.overlayProg = this.program(SKY_VS, OVERLAY_FS);
 
     // fullscreen triangle
@@ -419,7 +462,7 @@ export class Renderer {
     this.time = 0;
   }
 
-  program(vsSrc, fsSrc) {
+  program(vsSrc, fsSrc, bindings = []) {
     const gl = this.gl;
     const vs = gl.createShader(gl.VERTEX_SHADER);
     gl.shaderSource(vs, vsSrc);
@@ -432,6 +475,7 @@ export class Renderer {
     const p = gl.createProgram();
     gl.attachShader(p, vs);
     gl.attachShader(p, fs);
+    for (const [loc, name] of bindings) gl.bindAttribLocation(p, loc, name);
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p));
     const u = {};
@@ -507,6 +551,53 @@ export class Renderer {
     }
     c.count = count;
     gl.bindVertexArray(null);
+  }
+
+  buildShadow() {
+    const gl = this.gl;
+    const size = 1536;
+    this.shadowSize = size;
+    this.shadowTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    this.shadowFbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowTex, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    // an orthographic sun camera over the whole atoll
+    const center = [SX / 2, 26, SZ / 2];
+    const dist = 150;
+    const eye = [center[0] + SUN_DIR[0] * dist, center[1] + SUN_DIR[1] * dist, center[2] + SUN_DIR[2] * dist];
+    const view = lookAt(eye, center, [0, 1, 0]);
+    const proj = ortho(-105, 105, -105, 105, 1, 320);
+    this.lightVP = multiply(proj, view);
+  }
+
+  renderShadowPass() {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo);
+    gl.viewport(0, 0, this.shadowSize, this.shadowSize);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(this.depthProg.p);
+    gl.uniformMatrix4fv(this.depthProg.u.uLightVP, false, this.lightVP);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    for (const c of this.chunks) {
+      if (!c.count) continue;
+      gl.bindVertexArray(c.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, c.count);
+    }
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   buildWater() {
@@ -684,11 +775,12 @@ export class Renderer {
     const gl = this.gl;
     const { camPos, target, waterLevel, particles, highlight, underwater, oxygen } = state;
 
-    const proj = perspective((state.fov || 74) * Math.PI / 180, this.width / this.height, 0.08, 320);
+    const proj = perspective((state.fov || 74) * Math.PI / 180, this.width / this.height, 0.08, 420);
     const view = lookAt(camPos, target, [0, 1, 0]);
     this.viewProj = multiply(proj, view);
     this.invViewProj = invert(this.viewProj);
     this.camPos = camPos;
+    this.renderShadowPass();
 
     gl.viewport(0, 0, this.width, this.height);
     gl.clearColor(0.05, 0.12, 0.16, 1);
@@ -726,6 +818,11 @@ export class Renderer {
     gl.uniform1f(t.uWaterLevel, waterLevel);
     gl.uniform1f(t.uHighTide, 30.4);
     gl.uniform1f(t.uTime, this.time);
+    gl.uniformMatrix4fv(t.uLightVP, false, this.lightVP);
+    gl.uniform1f(t.uShadowOn, 1);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
+    gl.uniform1i(t.uShadow, 1);
     for (const c of this.chunks) {
       if (!c.count) continue;
       gl.bindVertexArray(c.vao);

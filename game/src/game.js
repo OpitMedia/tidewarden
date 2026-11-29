@@ -423,46 +423,64 @@ export class Game {
     this.tide.update(dt * 0.6);
   }
 
+  // The top of the highest opaque block in a column, so a staged camera can stand on real ground.
+  topAt(x, z) {
+    const ix = Math.floor(x);
+    const iz = Math.floor(z);
+    for (let y = SY - 1; y >= 0; y--) {
+      if (this.world.opaqueAt(ix, y, iz)) return y;
+    }
+    return 0;
+  }
+
   renderShot() {
-    const [name] = [this.options.shot];
+    const name = this.options.shot;
     const p = this.player;
     if (name === 'title') {
-      this.camOverride = { pos: [24, 41, 100], target: [70, 34, 44], fov: 62 };
+      // an establishing view from the south-west reef: the drowned city left, the Bellspire right
+      this.camOverride = { pos: [30, 43, 104], target: [66, 31, 42], fov: 60 };
     } else if (name === 'play') {
-      p.pos = [52.5, 27.2, 44.5];
-      p.yaw = Math.PI * 0.62;
-      p.pitch = -0.05;
+      const x = 92.5;
+      const z = 95.5;
+      p.pos = [x, this.topAt(x, z) + 1.2, z];
+      p.yaw = Math.atan2(60 - x, 48 - z);
+      p.pitch = -0.07;
       this.tide = new Tide(12);
       this.bells[0].rung = true;
       this.bells[1].rung = true;
       this.stats.bells = 2;
       this.score = 2110;
       this.inventory[5] = 7;
-      this.camOverride = { pos: [50.5, 29.4, 47.4], target: [62, 30.5, 28], fov: 72 };
+      // look across the lagoon at the drowned city and the spire behind it
+      this.camOverride = { pos: [x, this.topAt(x, z) + 2.7, z], target: [58, 30.5, 44], fov: 68 };
     } else if (name === 'flood') {
-      p.pos = [61.0, 27.0, 39.0];
-      p.yaw = Math.PI * 0.15;
-      p.pitch = -0.18;
+      // on a rooftop above the flood, looking down the street to the broken arch
+      const x = 50.5;
+      const z = 49.5;
+      p.pos = [x, this.topAt(x, z) + 1.1, z];
+      p.yaw = Math.atan2(70 - x, 32 - z);
+      p.pitch = -0.16;
       this.tide = new Tide(TIDE.period * 0.66);
-      this.bells[2].rung = true;
-      this.bells[3].rung = true;
-      this.bells[4].rung = true;
+      for (const i of [2, 3, 4]) this.bells[i].rung = true;
       this.stats.bells = 3;
       this.score = 3480;
       this.inventory[5] = 11;
-      this.world.airstones.push({ x: 58, y: 27, z: 34 });
-      this.camOverride = { pos: [56.5, 28.6, 43.5], target: [70, 26.5, 30], fov: 74 };
+      this.world.airstones.push({ x: 57, y: 27, z: 36 }, { x: 69, y: 27, z: 44 });
+      this.camOverride = { pos: [x, this.topAt(x, z) + 2.6, z], target: [69, 28, 31], fov: 70 };
     } else if (name === 'climax') {
-      p.pos = [64.5, 59.2, 64.5];
-      p.yaw = Math.PI * 0.2;
-      p.pitch = -0.12;
+      // the crown of the Bellspire, the Great Bell in the foreground, the atoll beyond
+      const x = 64.5;
+      const z = 71.5;
+      p.pos = [64.5, 60.2, 64.5];
+      p.yaw = 0;
+      p.pitch = -0.05;
       this.tide = new Tide(8);
       for (const b of this.bells) b.rung = true;
       this.stats.bells = 6;
       this.score = 6210;
       this.inventory[5] = 14;
       this.beam = 1;
-      this.camOverride = { pos: [64.5, 63.2, 66.5], target: [64.5, 59.5, 64.5], fov: 72 };
+      this.camOverride = { pos: [x, 63.4, z], target: [64.5, 60.5, 52], fov: 66 };
     }
   }
 

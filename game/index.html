@@ -42,7 +42,8 @@
   #oxybar > i{background:linear-gradient(90deg,#8fe9ff,#d8fbff)}
   #oxybar.low > i{background:var(--coral)}
   #oxytext{font-size:11px;color:var(--sand-dim);margin-top:5px;letter-spacing:.06em}
-  #depth{margin-top:8px;font-size:11px;color:var(--teal);letter-spacing:.1em}
+  #objective{margin-top:11px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#ffe2a6;line-height:1.5}
+  #depth{margin-top:7px;font-size:11px;color:var(--teal);letter-spacing:.1em}
 
   #compass{position:absolute;left:50%;top:22px;transform:translateX(-50%);
     display:flex;align-items:center;gap:10px;padding:8px 16px}
@@ -136,6 +137,7 @@
     <div class="row"><span class="label">The sea</span><span id="tidecount" class="num">00:00</span></div>
     <div class="row"><span id="tidephase">LOW TIDE</span><span class="label" id="tidenext">flood in</span></div>
     <div class="bar foam"><i id="tidebar" style="width:20%"></i></div>
+    <div id="objective">Ring the six bells of the drowned city</div>
     <div id="depth">SEA LEVEL 24.0</div>
     <div id="oxygenwrap">
       <div class="row"><span class="label">Breath</span><span id="oxytext" class="num">100</span></div>

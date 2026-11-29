@@ -44,6 +44,7 @@ export class Game {
     this.bubbleTimer = 0;
     this.camOverride = null;
     this.stats = { mined: 0, placed: 0, bells: 0, salt: 0, deepest: 0, started: 0 };
+    this.hints = {};
     this.hud.showTitle(this.best);
     this.hud.setLoading(true);
   }
@@ -61,6 +62,7 @@ export class Game {
     HOTBAR.forEach((id, i) => { this.inventory[id] = STACK_START[i] ?? 0; });
     this.score = 0;
     this.stats = { mined: 0, placed: 0, bells: 0, salt: 0, deepest: 0, started: 0 };
+    this.hints = {};
     this.won = false;
     this.dead = false;
     this.greatBellRung = false;
@@ -364,6 +366,14 @@ export class Game {
     }
 
     // mining and placing
+    if (this.player.headUnder && !this.hints.dive) {
+      this.hints.dive = true;
+      this.hud.toast('Breath drains below the waterline. An Airstone (5) holds a pocket of air.', 5.5);
+    }
+    if (this.tide.rising && this.tide.level > 27.5 && !this.hints.flood) {
+      this.hints.flood = true;
+      this.hud.toast('The flood is here. Get above the waterline, or build a pocket.', 5);
+    }
     this.mineAt(dt);
     if (this.input.clicked[2] || (this.input.mouse[2] && this.placeCooldown <= 0)) {
       this.placeAt();

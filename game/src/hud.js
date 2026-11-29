@@ -12,6 +12,7 @@ export class Hud {
       count: document.getElementById('tidecount'),
       bar: document.getElementById('tidebar'),
       depth: document.getElementById('depth'),
+      objective: document.getElementById('objective'),
       oxy: document.getElementById('oxytext'),
       oxybar: document.getElementById('oxybar'),
       oxyfill: document.querySelector('#oxybar > i'),
@@ -104,6 +105,9 @@ export class Hud {
     this.el.oxyfill.style.width = `${oxygenPct}%`;
     this.el.oxybar.classList.toggle('low', oxygenPct < 30);
 
+    this.el.objective.textContent = bellsRung >= 6
+      ? 'Climb the Bellspire · ring the Great Bell'
+      : `Ring the six bells · ${bellsRung} of 6`;
     this.el.score.textContent = score.toLocaleString('en-US');
     this.el.salt.textContent = `SALTGLASS ${saltglass}`;
     const marks = this.el.marks.children;

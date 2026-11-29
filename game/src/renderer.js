@@ -116,17 +116,18 @@ void main(){
   vec3 n = normalize(vNormal);
   float sun = max(dot(n, uSunDir), 0.0);
   float sky = 0.22 + vSky * 0.78;
-  vec3 warmSun = vec3(1.10, 1.00, 0.86);
-  vec3 coolShadow = vec3(0.84, 0.92, 1.02);
+  vec3 warmSun = vec3(1.14, 1.02, 0.86);
+  vec3 coolShadow = vec3(0.68, 0.82, 1.02);
   vec4 lightPos = uLightVP * vec4(vWorld, 1.0);
   float shadow = sunShadow(lightPos, sun);
-  vec3 col = vColor * (0.34 + sky * 0.24) * coolShadow;
-  col += vColor * warmSun * sun * (0.46 + vSky * 0.52) * shadow;
+  vec3 ambient = vColor * (0.32 + sky * 0.20) * coolShadow;
+  vec3 direct = vColor * warmSun * sun * (0.58 + vSky * 0.58) * shadow;
+  vec3 col = ambient + direct;
   col *= 0.56 + 0.44 * vAO;
 
   // a touch of saturation, so limestone, coral and moss keep their identities
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col = mix(vec3(luma), col, 1.22);
+  col = mix(vec3(luma), col, 1.30);
 
   // per-block stone variation, then a soft bevel so every block reads as a block
   vec3 cell = floor(vWorld);
@@ -144,8 +145,8 @@ void main(){
   float wrack = smoothstep(0.62, 0.06, abs(vWorld.y - uHighTide)) * (1.0 - an.y) * smoothstep(0.35, 0.8, vSky);
   col *= 1.0 - 0.20 * wrack;
 
-  // soft highlight rolloff, so sunlit limestone keeps its detail
-  col = col / (col + vec3(0.86)) * 1.58;
+  // soft highlight shoulder, so sunlit limestone keeps its detail
+  col = col / (1.0 + max(col - 0.88, 0.0) * 0.65);
 
   // horizontal strata, strongest on the vertical faces of pale stone
   float strata = sin(vWorld.y * 2.4 + blockTone * 9.0) * 0.045;
@@ -162,11 +163,11 @@ void main(){
   }
 
   float dist = length(vWorld - uCam);
-  float fog = 1.0 - exp(-dist * 0.0026);
-  fog = pow(fog, 1.7);
+  float fog = 1.0 - exp(-dist * 0.0031);
+  fog = pow(fog, 1.8);
   vec3 fogCol = uFogColor * mix(vec3(1.02,0.98,0.93), vec3(1.0), smoothstep(20.0, 55.0, vWorld.y));
   col = mix(col, fogCol, clamp(fog, 0.0, 0.80));
-  col = col / (col + vec3(0.95)) * 1.62;
+  col = col / (1.0 + max(col - 0.90, 0.0) * 0.55);
   outColor = vec4(col, 1.0);
 }`;
 
@@ -213,7 +214,7 @@ void main(){
 
   float depth = clamp((uLevel - terrain) / 7.0, 0.0, 1.0);
   vec3 col = mix(uShallow, uDeep, depth * 0.95);
-  col = mix(col, uFogColor * 1.02, fres * 0.45);
+  col = mix(col, uFogColor * 0.98, fres * 0.32);
 
   vec3 h = normalize(view + uSunDir);
   float spec = pow(max(dot(n, h), 0.0), 220.0);
@@ -228,7 +229,7 @@ void main(){
 
   float dist = length(vWorld - uCam);
   col = mix(col, uFogColor, clamp(1.0 - exp(-dist * 0.0055), 0.0, 0.94));
-  outColor = vec4(col, mix(0.62, 0.90, depth) * (1.0 - fres * 0.15) + shore * 0.1);
+  outColor = vec4(col, mix(0.66, 0.93, depth) * (1.0 - fres * 0.12) + shore * 0.1);
 }`;
 
 const PART_VS = `#version 300 es

@@ -42,12 +42,12 @@ export const PLAYER = {
 export const WIN_BELLS = 6;
 
 export const PALETTE = {
-  zenith: [0.10, 0.30, 0.48],
-  horizon: [1.0, 0.76, 0.50],
+  zenith: [0.08, 0.26, 0.44],
+  horizon: [1.0, 0.70, 0.42],
   sun: [1.0, 0.93, 0.78],
-  fog: [0.72, 0.87, 0.88],
-  deepWater: [0.03, 0.22, 0.30],
-  shallowWater: [0.22, 0.78, 0.72],
+  fog: [0.62, 0.80, 0.84],
+  deepWater: [0.02, 0.18, 0.27],
+  shallowWater: [0.16, 0.72, 0.67],
   foam: [0.95, 1.0, 0.98],
 };
 

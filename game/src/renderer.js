@@ -96,12 +96,15 @@ float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.
 void main(){
   vec3 n = normalize(vNormal);
   float sun = max(dot(n, uSunDir), 0.0);
-  float sky = 0.34 + vSky * 0.66;
-  float shade = 0.30 + sky * 0.34 + sun * 0.74;
-  shade *= 0.55 + 0.45 * vAO;
+  float sky = 0.30 + vSky * 0.70;
+  float shade = 0.26 + sky * 0.36 + sun * 0.92;
+  shade *= 0.58 + 0.42 * vAO;
 
   vec3 col = vColor * shade;
-  col += vColor * sun * vSky * 0.16;
+  col += vColor * sun * vSky * 0.22;
+  // a touch of saturation, so limestone, coral and moss keep their identities
+  float luma = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(luma), col, 1.16);
 
   // per-face grain, then a soft bevel so every block reads as a block
   vec3 cell = floor(vWorld * 8.0);
@@ -128,9 +131,9 @@ void main(){
   }
 
   float dist = length(vWorld - uCam);
-  float fog = 1.0 - exp(-dist * 0.0075);
-  fog = pow(fog, 1.25);
-  col = mix(col, uFogColor, clamp(fog, 0.0, 0.92));
+  float fog = 1.0 - exp(-dist * 0.0042);
+  fog = pow(fog, 1.4);
+  col = mix(col, uFogColor, clamp(fog, 0.0, 0.88));
   outColor = vec4(col, 1.0);
 }`;
 
@@ -190,8 +193,8 @@ void main(){
   col += vec3(1.0,0.98,0.9) * sparkle * 0.18;
 
   float dist = length(vWorld - uCam);
-  col = mix(col, uFogColor, clamp(1.0 - exp(-dist * 0.006), 0.0, 0.8));
-  outColor = vec4(col, mix(0.58, 0.88, depth) * (1.0 - fres * 0.15) + shore * 0.1);
+  col = mix(col, uFogColor, clamp(1.0 - exp(-dist * 0.004), 0.0, 0.8));
+  outColor = vec4(col, mix(0.62, 0.90, depth) * (1.0 - fres * 0.15) + shore * 0.1);
 }`;
 
 const PART_VS = `#version 300 es

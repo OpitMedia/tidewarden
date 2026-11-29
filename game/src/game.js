@@ -427,7 +427,7 @@ export class Game {
     const [name] = [this.options.shot];
     const p = this.player;
     if (name === 'title') {
-      this.camOverride = { pos: [30, 47, 118], target: [64, 33, 62], fov: 64 };
+      this.camOverride = { pos: [24, 41, 100], target: [70, 34, 44], fov: 62 };
     } else if (name === 'play') {
       p.pos = [52.5, 27.2, 44.5];
       p.yaw = Math.PI * 0.62;

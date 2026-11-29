@@ -42,13 +42,13 @@ export const PLAYER = {
 export const WIN_BELLS = 6;
 
 export const PALETTE = {
-  zenith: [0.12, 0.30, 0.44],
-  horizon: [0.98, 0.72, 0.52],
-  sun: [1.0, 0.86, 0.62],
-  fog: [0.56, 0.78, 0.82],
-  deepWater: [0.04, 0.19, 0.25],
-  shallowWater: [0.16, 0.62, 0.62],
-  foam: [0.92, 0.99, 0.97],
+  zenith: [0.16, 0.40, 0.55],
+  horizon: [1.0, 0.78, 0.55],
+  sun: [1.0, 0.88, 0.66],
+  fog: [0.66, 0.84, 0.86],
+  deepWater: [0.05, 0.27, 0.33],
+  shallowWater: [0.22, 0.74, 0.70],
+  foam: [0.95, 1.0, 0.98],
 };
 
 export const SUN_DIR = normalize([-0.42, 0.36, -0.84]);

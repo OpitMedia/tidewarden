@@ -31,16 +31,40 @@ export function generateAtoll(world, seed) {
       const ringW = 8.5 + (valueNoise2(x * 0.06, z * 0.06, seed + 5) - 0.5) * 4;
       const ring = smoothstep(ringR - ringW, ringR - ringW + 3.5, d) * (1 - smoothstep(ringR + ringW - 2, ringR + ringW + 3, d));
       const lagoon = 1 - smoothstep(ringR - ringW - 6, ringR - ringW + 2, d);
-      const base = 14 + fbm2(x * 0.045, z * 0.045, seed + 31, 3) * 4;
-      const lagoonFloor = 19.5 + fbm2(x * 0.08, z * 0.08, seed + 41, 3) * 3.5;
-      const ridge = Math.pow(fbm2(x * 0.055, z * 0.055, seed + 71, 4), 1.4) * 9;
-      const ocean = 13 + fbm2(x * 0.07, z * 0.07, seed + 91, 3) * 3.5;
+      const lagoonFloor = 19.5 + fbm2(x * 0.08, z * 0.08, seed + 41, 3) * 3.2;
+      const ridge = fbm2(x * 0.045, z * 0.045, seed + 71, 3);
+      const ocean = 13 + fbm2(x * 0.05, z * 0.05, seed + 91, 3) * 3.5;
       let h = ocean;
       if (d < ringR - ringW) h = lagoonFloor + (lagoonFloor - 19.5) * 0.4;
-      h += ring * (13 + ridge);
-      // shallow shelf just inside the ring
-      h = Math.max(h, lagoon * (17 + fbm2(x * 0.09, z * 0.09, seed + 17, 2) * 5));
+      h += ring * (12.5 + ridge * 5.5);
+      // the reef's flat crown and its shallow inner shelf
+      h = Math.max(h, ring * 29.5 + (1 - ring) * h);
+      h = Math.max(h, lagoon * (18 + fbm2(x * 0.09, z * 0.09, seed + 17, 2) * 3));
       heights[z * SX + x] = Math.max(4, Math.min(SY - 12, Math.round(h)));
+    }
+  }
+
+  // Two smoothing passes: a reef reads as shelves, not as static.
+  for (let pass = 0; pass < 2; pass++) {
+    const copy = heights.slice();
+    for (let z = 1; z < SZ - 1; z++) {
+      for (let x = 1; x < SX - 1; x++) {
+        let sum = copy[z * SX + x] * 3;
+        for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+          if (dx || dz) sum += copy[(z + dz) * SX + (x + dx)];
+        }
+        heights[z * SX + x] = Math.round(sum / 11);
+      }
+    }
+  }
+  // Terraces: two-block shelves so the stone reads as strata rather than noise.
+  for (let z = 0; z < SZ; z++) {
+    for (let x = 0; x < SX; x++) {
+      const d = dist2(x, z, CX, CZ);
+      if (d > 40 && d < 60) {
+        const h = heights[z * SX + x];
+        heights[z * SX + x] = Math.max(24, Math.round(h / 2) * 2);
+      }
     }
   }
 
@@ -419,6 +443,7 @@ export function generateAtoll(world, seed) {
   return {
     bells,
     spawn,
+    spire: { x: CX, y: spireTop, z: CZ },
     landmarks: [
       { name: 'The Bellspire', x: CX, y: 58, z: CZ },
       { name: 'The Drowned City', x: 62, y: 28, z: 40 },

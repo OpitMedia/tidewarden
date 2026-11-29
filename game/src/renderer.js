@@ -91,7 +91,7 @@ uniform vec3 uFogColor;
 uniform float uHighTide;
 uniform float uTime;
 uniform vec3 uDeepWater;
-uniform sampler2DShadow uShadow;
+uniform highp sampler2DShadow uShadow;
 uniform mat4 uLightVP;
 uniform float uShadowOn;
 

@@ -98,12 +98,12 @@ uniform float uShadowOn;
 float sunShadow(vec4 lightPos, float ndl){
   vec3 p = lightPos.xyz / lightPos.w * 0.5 + 0.5;
   if (p.x < 0.001 || p.x > 0.999 || p.y < 0.001 || p.y > 0.999 || p.z > 0.999) return 1.0;
-  float bias = max(0.0016 * (1.0 - ndl), 0.0007);
+  float bias = max(0.0009 * (1.0 - ndl), 0.0004);
   if (uShadowOn < 0.5) return 1.0;
   float s = 0.0;
   for (int x = -1; x <= 1; x++) {
     for (int y = -1; y <= 1; y++) {
-      s += texture(uShadow, vec3(p.xy + vec2(float(x), float(y)) * 0.0018, p.z - bias));
+      s += texture(uShadow, vec3(p.xy + vec2(float(x), float(y)) * 0.00075, p.z - bias));
     }
   }
   return s / 9.0;
@@ -117,11 +117,11 @@ void main(){
   float sun = max(dot(n, uSunDir), 0.0);
   float sky = 0.22 + vSky * 0.78;
   vec3 warmSun = vec3(1.14, 1.02, 0.86);
-  vec3 coolShadow = vec3(0.68, 0.82, 1.02);
-  vec4 lightPos = uLightVP * vec4(vWorld, 1.0);
+  vec3 coolShadow = vec3(0.60, 0.76, 1.02);
+  vec4 lightPos = uLightVP * vec4(vWorld + n * 0.05, 1.0);
   float shadow = sunShadow(lightPos, sun);
-  vec3 ambient = vColor * (0.32 + sky * 0.20) * coolShadow;
-  vec3 direct = vColor * warmSun * sun * (0.58 + vSky * 0.58) * shadow;
+  vec3 ambient = vColor * (0.24 + sky * 0.17) * coolShadow;
+  vec3 direct = vColor * warmSun * sun * (0.74 + vSky * 0.58) * shadow;
   vec3 col = ambient + direct;
   col *= 0.56 + 0.44 * vAO;
 
@@ -579,7 +579,7 @@ export class Renderer {
     const dist = 150;
     const eye = [center[0] + SUN_DIR[0] * dist, center[1] + SUN_DIR[1] * dist, center[2] + SUN_DIR[2] * dist];
     const view = lookAt(eye, center, [0, 1, 0]);
-    const proj = ortho(-105, 105, -105, 105, 1, 320);
+    const proj = ortho(-84, 84, -84, 84, 1, 320);
     this.lightVP = multiply(proj, view);
   }
 

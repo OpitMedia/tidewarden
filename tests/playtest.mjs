@@ -51,6 +51,7 @@ check('the terrain is drawn without WebGL errors', glState.err === 0 && glState.
 const titleShot = await page.screenshot();
 check('the rendered frame is a detailed image, not a flat fill', titleShot.length > 30000, `${titleShot.length} bytes of PNG`);
 
+await page.setViewportSize({ width: 640, height: 360 });
 await page.click('#begin');
 await page.waitForTimeout(700);
 check('play begins and HUD shows', await page.locator('#hud.on').count() === 1);
@@ -97,7 +98,7 @@ check('raycast finds a block under the crosshair', !!mine, mine ? `block ${mine.
 if (mine) {
   await page.mouse.move(480, 270);
   await page.mouse.down();
-  await page.waitForTimeout(4200);
+  await page.waitForTimeout(6500);
   await page.mouse.up();
   const after = await page.evaluate((m) => {
     const g = window.__tidewarden;

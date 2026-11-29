@@ -120,7 +120,7 @@ void main(){
   vec3 coolShadow = vec3(0.60, 0.76, 1.02);
   vec4 lightPos = uLightVP * vec4(vWorld + n * 0.05, 1.0);
   float shadow = sunShadow(lightPos, sun);
-  vec3 ambient = vColor * (0.24 + sky * 0.17) * coolShadow;
+  vec3 ambient = vColor * (0.30 + sky * 0.18) * coolShadow;
   vec3 direct = vColor * warmSun * sun * (0.74 + vSky * 0.58) * shadow;
   vec3 col = ambient + direct;
   col *= 0.56 + 0.44 * vAO;

@@ -448,7 +448,7 @@ export class Game {
     const p = this.player;
     if (name === 'title') {
       // an establishing view from the south-west reef: the drowned city left, the Bellspire right
-      this.camOverride = { pos: [34, 38, 116], target: [64, 40, 48], fov: 68 };
+      this.camOverride = { pos: [30, 40, 112], target: [64, 39, 46], fov: 68 };
     } else if (name === 'play') {
       const x = 92.5;
       const z = 95.5;
@@ -494,7 +494,7 @@ export class Game {
       this.stats.salt = 14;
       this.stats.mined = 132;
       this.beam = 1;
-      this.camOverride = { pos: [80, 66, 84], target: [62, 57, 58], fov: 62 };
+      this.camOverride = { pos: [48, 67, 88], target: [64, 57, 56], fov: 62 };
     }
   }
 

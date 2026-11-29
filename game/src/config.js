@@ -51,9 +51,9 @@ export const PALETTE = {
   foam: [0.95, 1.0, 0.98],
 };
 
-// Mid-morning sun in the south-east: the atoll's seaward faces are lit, and the
-// cameras that look north-west across the lagoon see sunlit stone, not shadow.
-export const SUN_DIR = normalize([0.10, 0.66, 0.74]);
+// Mid-morning sun in the south-west: every camera in this game looks north-east
+// across the lagoon, so the faces it sees are the sunlit ones.
+export const SUN_DIR = normalize([-0.52, 0.64, 0.56]);
 
 function normalize(v) {
   const l = Math.hypot(v[0], v[1], v[2]);

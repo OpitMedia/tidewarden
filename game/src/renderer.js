@@ -52,8 +52,8 @@ void main(){
   col = mix(col, mix(uHorizon, vec3(1.0,0.96,0.90), 0.6), band * 0.20);
 
   // below the true horizon: haze that meets the sea, never a dark band
-  vec3 belowSea = mix(vec3(0.34, 0.58, 0.63), uHorizon * 0.75, 0.45);
-  col = mix(col, belowSea, smoothstep(0.005, -0.02, dir.y));
+  vec3 belowSea = uFogColor * vec3(0.97, 0.99, 1.0);
+  col = mix(col, belowSea, smoothstep(0.012, -0.06, dir.y));
   // underwater: the sky becomes a bright, moving ceiling
   col = mix(col, vec3(0.06,0.38,0.42) * (0.5 + h*0.85), uUnderwater * 0.92);
   outColor = vec4(col, 1.0);

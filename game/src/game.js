@@ -454,7 +454,7 @@ export class Game {
       this.stats.salt = 7;
       this.stats.mined = 34;
       // look across the lagoon at the drowned city and the spire behind it
-      this.camOverride = { pos: [x, this.topAt(x, z) + 2.7, z], target: [58, 30.5, 44], fov: 68 };
+      this.camOverride = { pos: [x, this.topAt(x, z) + 3.2, z], target: [60, 34, 44], fov: 72 };
     } else if (name === 'flood') {
       // on a rooftop at the city's edge, looking back across the flooded street
       const x = 76;
@@ -470,7 +470,7 @@ export class Game {
       this.stats.salt = 11;
       this.stats.mined = 58;
       this.world.airstones.push({ x: 64, y: 27, z: 42 }, { x: 58, y: 27, z: 46 });
-      this.camOverride = { pos: [64.5, 33.5, 80], target: [64, 27.5, 36], fov: 70 };
+      this.camOverride = { pos: [72.5, 36.4, 30.5], target: [58, 27.5, 48], fov: 70 };
     } else if (name === 'climax') {
       // the crown of the Bellspire: the Great Bell in frame, the whole atoll beyond it
       p.pos = [64.5, 59.2, 64.5];
@@ -484,7 +484,7 @@ export class Game {
       this.stats.salt = 14;
       this.stats.mined = 132;
       this.beam = 1;
-      this.camOverride = { pos: [78, 63.5, 88], target: [64.5, 57.5, 54], fov: 64 };
+      this.camOverride = { pos: [69.5, 61.2, 69.5], target: [34, 32, 44], fov: 74 };
     }
   }
 

@@ -19,7 +19,7 @@ export const BLOCKS = [
   { id: SAND, name: 'Shellsand', color: [0.94, 0.84, 0.64], solid: true, opaque: true, hardness: 0.24, glow: 0 },
   { id: CORAL, name: 'Coral', color: [1.0, 0.35, 0.43], solid: true, opaque: true, hardness: 0.32, glow: 0.6 },
   { id: SALTGLASS, name: 'Saltglass', color: [0.36, 0.95, 0.90], solid: true, opaque: true, hardness: 0.8, glow: 0.85 },
-  { id: MOSS, name: 'Tidemoss', color: [0.34, 0.67, 0.41], solid: true, opaque: true, hardness: 0.3, glow: 0 },
+  { id: MOSS, name: 'Tidemoss', color: [0.33, 0.60, 0.40], solid: true, opaque: true, hardness: 0.3, glow: 0 },
   { id: AIRSTONE, name: 'Airstone', color: [0.82, 0.98, 1.0], solid: true, opaque: true, hardness: 0.5, glow: 1.0 },
   { id: KELP, name: 'Kelp', color: [0.20, 0.54, 0.33], solid: false, opaque: true, hardness: 0.18, glow: 0.05 },
   { id: BRASS, name: 'Brass', color: [1.0, 0.75, 0.30], solid: true, opaque: true, hardness: 1.1, glow: 0.5 },

@@ -176,7 +176,7 @@ export function generateAtoll(world, seed) {
           const bay = Math.abs(((ang / (Math.PI * 2)) * 6 + 0.5) % 1 - 0.5);
           const band = (y - spireBase) % 11;
           const window = bay < 0.085 && band >= 3 && band <= 7;
-          world.set(px, y, pz, window ? AIR : (y < 34 && dd > r - 1.1 ? MOSS : LIMESTONE));
+          world.set(px, y, pz, window ? AIR : (y < 34 && dd > r - 1.1 && hash3(px, y, pz, seed) > 0.55 ? MOSS : LIMESTONE));
         } else if (dd <= r + 0.85 && (y - spireBase) % 9 === 0) {
           world.set(px, y, pz, BONE); // a ledge you can stand on
         }

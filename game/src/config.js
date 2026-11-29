@@ -53,7 +53,7 @@ export const PALETTE = {
 
 // Mid-morning sun in the south-east: the atoll's seaward faces are lit, and the
 // cameras that look north-west across the lagoon see sunlit stone, not shadow.
-export const SUN_DIR = normalize([0.46, 0.62, 0.64]);
+export const SUN_DIR = normalize([0.10, 0.66, 0.74]);
 
 function normalize(v) {
   const l = Math.hypot(v[0], v[1], v[2]);

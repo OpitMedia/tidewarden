@@ -96,8 +96,8 @@ export class Hud {
     this.el.count.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
     this.el.bar.style.width = `${Math.round(tide.breath * 100)}%`;
     this.el.depth.textContent = depth > 0.4
-      ? `SEA LEVEL ${tide.level.toFixed(1)}  ·  ${depth.toFixed(1)}m BELOW`
-      : `SEA LEVEL ${tide.level.toFixed(1)}  ·  ABOVE THE TIDE`;
+      ? `SEA ${tide.level.toFixed(1)}  ·  ${depth.toFixed(1)}m BELOW`
+      : `SEA ${tide.level.toFixed(1)}  ·  ABOVE TIDE`;
 
     const oxygenPct = Math.max(0, Math.round((player.oxygen / player.maxOxygen) * 100));
     this.el.oxy.textContent = String(oxygenPct);
@@ -113,7 +113,8 @@ export class Hud {
     if (nearestBell) {
       const dx = nearestBell.x + 0.5 - player.pos[0];
       const dz = nearestBell.z + 0.5 - player.pos[2];
-      const dist = Math.hypot(dx, dz);
+      const dy = nearestBell.y + 0.5 - (player.pos[1] + 1.5);
+      const dist = Math.hypot(dx, dz, dy);
       const bearing = Math.atan2(dx, dz);
       let rel = bearing - player.yaw;
       while (rel > Math.PI) rel -= Math.PI * 2;

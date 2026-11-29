@@ -469,8 +469,8 @@ export class Game {
       this.inventory[5] = 11;
       this.stats.salt = 11;
       this.stats.mined = 58;
-      this.world.airstones.push({ x: 64, y: 27, z: 42 }, { x: 70, y: 27, z: 34 });
-      this.camOverride = { pos: [x, this.topAt(x, z) + 3.1, z], target: [56, 28, 56], fov: 72 };
+      this.world.airstones.push({ x: 64, y: 27, z: 42 }, { x: 58, y: 27, z: 46 });
+      this.camOverride = { pos: [64.5, 33.5, 80], target: [64, 27.5, 36], fov: 70 };
     } else if (name === 'climax') {
       // the crown of the Bellspire: the Great Bell in frame, the whole atoll beyond it
       p.pos = [64.5, 59.2, 64.5];
@@ -505,6 +505,7 @@ export class Game {
       fov: cam.fov,
       waterLevel: this.tide.level,
       particles: this.particles.list,
+      airstones: this.world.airstones,
       highlight: this.mineTarget && this.state === 'play' ? this.mineTarget : null,
       underwater: this.state !== 'title' && cam.pos[1] < this.tide.level,
       oxygen: this.player ? this.player.oxygen : 100,

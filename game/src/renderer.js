@@ -86,7 +86,8 @@ uniform vec3 uCam;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
 uniform vec3 uFogColor;
-uniform float uWaterLevel;
+  uniform float uWaterLevel;
+uniform float uHighTide;
 uniform float uTime;
 uniform vec3 uDeepWater;
 out vec4 outColor;
@@ -118,6 +119,10 @@ void main(){
   vec2 f = fract(uv);
   float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
   col *= mix(0.58, 1.0, smoothstep(0.0, 0.075, edge));
+
+  // the wrack line: every stone carries the mark of the last high tide
+  float wrack = smoothstep(0.62, 0.06, abs(vWorld.y - uHighTide)) * (1.0 - an.y) * smoothstep(0.35, 0.8, vSky);
+  col *= 1.0 - 0.20 * wrack;
 
   // horizontal strata, strongest on the vertical faces of pale stone
   float strata = sin(vWorld.y * 2.4 + blockTone * 9.0) * 0.045;
@@ -228,6 +233,35 @@ void main(){
   if (r > 0.5) discard;
   float a = smoothstep(0.5, 0.05, r);
   outColor = vec4(vColor, a * 0.9);
+}`;
+
+const DOME_VS = `#version 300 es
+in vec3 aPos;
+uniform mat4 uViewProj;
+uniform vec3 uCenter;
+uniform float uRadius;
+out vec3 vWorld;
+out vec3 vN;
+void main(){
+  vN = aPos;
+  vWorld = uCenter + aPos * uRadius;
+  gl_Position = uViewProj * vec4(vWorld, 1.0);
+}`;
+
+const DOME_FS = `#version 300 es
+precision highp float;
+in vec3 vWorld;
+in vec3 vN;
+uniform vec3 uCam;
+uniform float uTime;
+out vec4 outColor;
+void main(){
+  vec3 v = normalize(uCam - vWorld);
+  float fres = pow(1.0 - abs(dot(normalize(vN), v)), 2.2);
+  float shimmer = 0.75 + 0.25 * sin(uTime * 1.7 + vWorld.y * 1.3);
+  vec3 col = mix(vec3(0.35, 0.86, 0.95), vec3(0.86, 1.0, 1.0), fres);
+  float a = (0.045 + fres * 0.42) * shimmer;
+  outColor = vec4(col * a, a);
 }`;
 
 const LINE_VS = `#version 300 es
@@ -351,6 +385,7 @@ export class Renderer {
     this.waterProg = this.program(WATER_VS, WATER_FS);
     this.partProg = this.program(PART_VS, PART_FS);
     this.lineProg = this.program(LINE_VS, LINE_FS);
+    this.domeProg = this.program(DOME_VS, DOME_FS);
     this.overlayProg = this.program(SKY_VS, OVERLAY_FS);
 
     // fullscreen triangle
@@ -376,6 +411,7 @@ export class Renderer {
     this.buildWater();
     this.buildParticles(900);
     this.buildHighlight();
+    this.buildDome();
     this.heightTexture = gl.createTexture();
     this.uploadHeights(new Uint8Array(SX * SZ));
 
@@ -418,8 +454,8 @@ export class Renderer {
     gl.bindTexture(gl.TEXTURE_2D, this.heightTexture);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, SX, SZ, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
@@ -531,6 +567,64 @@ export class Renderer {
     gl.bindVertexArray(null);
   }
 
+  buildDome() {
+    const gl = this.gl;
+    const seg = 24;
+    const rings = 14;
+    const verts = [];
+    const idx = [];
+    for (let r = 0; r <= rings; r++) {
+      const phi = (r / rings) * Math.PI;
+      for (let s = 0; s <= seg; s++) {
+        const theta = (s / seg) * Math.PI * 2;
+        verts.push(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+      }
+    }
+    for (let r = 0; r < rings; r++) {
+      for (let s = 0; s < seg; s++) {
+        const a = r * (seg + 1) + s;
+        const b = a + 1;
+        const c = a + (seg + 1);
+        const d = c + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    this.domeVao = gl.createVertexArray();
+    gl.bindVertexArray(this.domeVao);
+    const vb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(this.domeProg.p, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+    this.domeIndexCount = idx.length;
+    gl.bindVertexArray(null);
+  }
+
+  drawDomes(stones, waterLevel) {
+    for (const a of stones) {
+      if (waterLevel < a.y + 1.1) continue;
+      const gl = this.gl;
+      gl.useProgram(this.domeProg.p);
+      gl.uniformMatrix4fv(this.domeProg.u.uViewProj, false, this.viewProj);
+      gl.uniform3f(this.domeProg.u.uCenter, a.x + 0.5, a.y + 0.5, a.z + 0.5);
+      gl.uniform1f(this.domeProg.u.uRadius, 3.4);
+      gl.uniform3fv(this.domeProg.u.uCam, this.camPos);
+      gl.uniform1f(this.domeProg.u.uTime, this.time);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.depthMask(false);
+      gl.bindVertexArray(this.domeVao);
+      gl.drawElements(gl.TRIANGLES, this.domeIndexCount, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+  }
+
   buildHighlight() {
     const gl = this.gl;
     const e = 0.003;
@@ -628,6 +722,7 @@ export class Renderer {
     gl.uniform3fv(t.uFogColor, underwater ? [0.05, 0.30, 0.34] : PALETTE.fog);
     gl.uniform3fv(t.uDeepWater, PALETTE.deepWater);
     gl.uniform1f(t.uWaterLevel, waterLevel);
+    gl.uniform1f(t.uHighTide, 30.4);
     gl.uniform1f(t.uTime, this.time);
     for (const c of this.chunks) {
       if (!c.count) continue;
@@ -674,6 +769,9 @@ export class Renderer {
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);
     }
+
+    // airstone air pockets: a breathing dome of air under the flood
+    if (state.airstones && state.airstones.length) this.drawDomes(state.airstones, waterLevel);
 
     // particles
     if (particles && particles.length) this.drawParticles(particles);

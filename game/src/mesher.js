@@ -58,7 +58,8 @@ export function meshChunk(world, cx, cz, out) {
             ao[c] = vertexAO(s1, s2, s3);
           }
 
-          for (let c = 0; c < 4; c++) {
+          // six vertices per face: two triangles, never a bow-tie
+          for (const c of [0, 1, 2, 0, 2, 3]) {
             const p = face.corners[c];
             out.push(
               x + p[0], y + p[1], z + p[2],

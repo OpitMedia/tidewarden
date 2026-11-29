@@ -19,6 +19,10 @@ const browser = await chromium.launch({
   args: [
     '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
     '--disable-dev-shm-usage', '--window-size=1280,720',
+    // Xvfb has no window manager, so Chromium would otherwise throttle rAF as occluded.
+    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding', '--disable-features=CalculateNativeWinOcclusion',
+    '--force-device-scale-factor=1',
   ],
 });
 // A smaller viewport keeps the software rasteriser fast enough to drive real input on CI
@@ -77,11 +81,15 @@ check('solid blocks stop the player', zAfter > 68.0, `stopped at z=${zAfter.toFi
 // ---- mining a real block with the real mouse
 const mine = await page.evaluate(async () => {
   const g = window.__tidewarden;
-  g.player.pos = [64.5, 30.4, 70.5];
+  // a dry square of the city terrace, feet on the real surface
+  const x = 52;
+  const z = 34;
+  const top = g.topAt(x, z);
+  g.player.pos = [x + 0.5, top + 1.05, z + 0.5];
   g.player.vel = [0, 0, 0];
-  g.player.yaw = Math.PI;      // look toward -z
-  g.player.pitch = -1.2;       // look down at the floor
-  await new Promise((r) => setTimeout(r, 250));
+  g.player.yaw = 0;
+  g.player.pitch = -1.35;
+  await new Promise((r) => setTimeout(r, 400));
   const hit = g.world.raycast(g.player.eye, g.player.forward(), 6.2);
   return hit ? { x: hit.x, y: hit.y, z: hit.z, id: hit.id } : null;
 });
@@ -102,10 +110,12 @@ if (mine) {
 // ---- placing a block
 const place = await page.evaluate(async () => {
   const g = window.__tidewarden;
-  g.player.pos = [64.5, 30.4, 70.5];
-  g.player.yaw = Math.PI; g.player.pitch = -1.35;
+  const x = 52;
+  const z = 34;
+  g.player.pos = [x + 0.5, g.topAt(x, z) + 1.05, z + 0.5];
+  g.player.yaw = 0; g.player.pitch = -1.35;
   g.selected = 0;
-  await new Promise((r) => setTimeout(r, 200));
+  await new Promise((r) => setTimeout(r, 300));
   const before = g.inventory[1];
   const hit = g.world.raycast(g.player.eye, g.player.forward(), 6.2);
   return { before, hit };
@@ -152,13 +162,13 @@ const bell = await page.evaluate(async () => {
   const g = window.__tidewarden;
   g.tide.t = 10; g.tide.level = g.tide.levelAt(10);
   const b = g.bells.find((x) => !x.rung);
-  g.player.pos = [b.x + 0.5, b.y - 1.2, b.z + 2.2];
+  g.player.pos = [b.x + 0.5, b.y - 0.6, b.z + 2.2];
   g.player.vel = [0, 0, 0];
-  await new Promise((r) => setTimeout(r, 400));
+  await new Promise((r) => setTimeout(r, 900));
   return { name: b.name, x: b.x, y: b.y, z: b.z, before: g.stats.bells };
 });
 await page.keyboard.press('KeyE');
-await page.waitForTimeout(500);
+await page.waitForTimeout(1200);
 const bellAfter = await page.evaluate(() => {
   const g = window.__tidewarden;
   return { bells: g.stats.bells, score: g.score, maxOxygen: g.player.maxOxygen };

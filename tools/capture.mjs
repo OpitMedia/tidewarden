@@ -17,6 +17,10 @@ const browser = await chromium.launch({
     '--disable-dev-shm-usage',
     '--force-device-scale-factor=1',
     '--window-size=1280,720',
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding',
+    '--disable-features=CalculateNativeWinOcclusion',
   ],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });

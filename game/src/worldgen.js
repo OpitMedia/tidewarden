@@ -142,13 +142,30 @@ export function generateAtoll(world, seed) {
 
   // ---- 4. The Bellspire ----------------------------------------------------
   const spireBase = 30;
-  const spireTop = 58;
+  const spireTop = 57;
+
+  // a plaza at the tower's foot, with a mosaic of shell and basalt
+  for (let dz = -12; dz <= 12; dz++) {
+    for (let dx = -12; dx <= 12; dx++) {
+      const dd = Math.hypot(dx, dz);
+      if (dd > 12) continue;
+      const ground = 26 + Math.round((1 - dd / 12) * 4);
+      for (let y = 22; y <= ground; y++) {
+        let id = LIMESTONE;
+        if (y === ground) id = ((dx + dz) % 4 === 0) ? SHELL : ((dd > 10.5) ? BASALT : BONE);
+        world.set(CX + dx, y, CZ + dz, id);
+      }
+      for (let y = ground + 1; y <= ground + 6; y++) world.set(CX + dx, y, CZ + dz, AIR);
+    }
+  }
+
+  // the shaft: pale limestone, arched windows in six bays, brass ribs and ledges
   for (let y = spireBase; y <= spireTop; y++) {
     const t = (y - spireBase) / (spireTop - spireBase);
-    const r = 6.2 - t * 3.2;
-    const inner = r - 1.35;
-    for (let dz = -8; dz <= 8; dz++) {
-      for (let dx = -8; dx <= 8; dx++) {
+    const r = 6.0 - t * 1.7;
+    const inner = r - 1.3;
+    for (let dz = -7; dz <= 7; dz++) {
+      for (let dx = -7; dx <= 7; dx++) {
         const dd = Math.hypot(dx, dz);
         const px = CX + Math.floor(dx);
         const pz = CZ + Math.floor(dz);
@@ -156,44 +173,97 @@ export function generateAtoll(world, seed) {
           world.set(px, y, pz, AIR);
         } else if (dd <= r) {
           const ang = Math.atan2(dz, dx);
-          const windowGap = Math.abs(((ang / (Math.PI * 2)) * 8 + 0.5) % 1 - 0.5) < 0.09;
-          if (!(windowGap && y % 9 > 2 && y % 9 < 6)) world.set(px, y, pz, (y % 7 === 0 && dd > r - 0.7) ? MOSS : LIMESTONE);
-        } else if (dd <= r + 0.9 && y % 8 === 0) {
-          world.set(px, y, pz, BONE); // buttress ledges
+          const bay = Math.abs(((ang / (Math.PI * 2)) * 6 + 0.5) % 1 - 0.5);
+          const band = (y - spireBase) % 11;
+          const window = bay < 0.085 && band >= 3 && band <= 7;
+          world.set(px, y, pz, window ? AIR : (y < 34 && dd > r - 1.1 ? MOSS : LIMESTONE));
+        } else if (dd <= r + 0.85 && (y - spireBase) % 9 === 0) {
+          world.set(px, y, pz, BONE); // a ledge you can stand on
         }
       }
     }
-    // internal spiral stair, a half-turn per five blocks
+    // a spiral stair up the inside, one step per block
     const stairA = (y / 5) * Math.PI * 2;
-    const sx = Math.round(CX + Math.cos(stairA) * (r - 2.2));
-    const sz = Math.round(CZ + Math.sin(stairA) * (r - 2.2));
-    world.set(sx, y, sz, BONE);
-    const sx2 = Math.round(CX + Math.cos(stairA + 0.5) * (r - 2.2));
-    const sz2 = Math.round(CZ + Math.sin(stairA + 0.5) * (r - 2.2));
-    world.set(sx2, y, sz2, BONE);
-  }
-  // crown platform and the great bell, with a stair opening at its centre
-  for (let dz = -6; dz <= 6; dz++) {
-    for (let dx = -6; dx <= 6; dx++) {
-      const r = Math.hypot(dx, dz);
-      if (r <= 6.3 && r > 1.9) world.set(CX + dx, spireTop + 1, CZ + dz, BONE);
-      if (r <= 1.9) world.set(CX + dx, spireTop + 1, CZ + dz, AIR);
+    for (const off of [0, 0.55]) {
+      const rr = 2.5;
+      const sx = Math.round(CX + Math.cos(stairA + off) * rr);
+      const sz = Math.round(CZ + Math.sin(stairA + off) * rr);
+      world.set(sx, y, sz, BONE);
     }
   }
+  // four brass ribs running the shaft's full height
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    for (let y = spireBase + 1; y <= spireTop; y++) {
+      const t = (y - spireBase) / (spireTop - spireBase);
+      const rr = 6.0 - t * 1.7 + 0.15;
+      world.set(Math.round(CX + Math.cos(a) * rr), y, Math.round(CZ + Math.sin(a) * rr), BRASS);
+    }
+  }
+
+  // the crown: a ring terrace around an open stairwell, its edge balustraded
+  for (let dz = -8; dz <= 8; dz++) {
+    for (let dx = -8; dx <= 8; dx++) {
+      const rr = Math.hypot(dx, dz);
+      if (rr > 7.4 || rr < 3.2) continue;
+      world.set(CX + dx, spireTop, CZ + dz, rr > 6.6 ? SHELL : BONE);
+      if (rr > 6.9 && (dx + dz) % 2 === 0) world.set(CX + dx, spireTop + 1, CZ + dz, BONE);
+    }
+  }
+  // four brass posts and a beam carry the Great Bell over the stairwell
+  for (const [ox, oz] of [[-4, -4], [-4, 4], [4, -4], [4, 4]]) {
+    for (let y = spireTop + 1; y <= spireTop + 7; y++) world.set(CX + ox, y, CZ + oz, BRASS);
+  }
+  for (let i = -4; i <= 4; i++) {
+    world.set(CX + i, spireTop + 7, CZ - 4, BRASS);
+    world.set(CX + i, spireTop + 7, CZ + 4, BRASS);
+    world.set(CX - 4, spireTop + 7, CZ + i, BRASS);
+    world.set(CX + 4, spireTop + 7, CZ + i, BRASS);
+  }
+  // the Great Bell itself: a flared bronze bell hanging in the frame
   for (let y = spireTop + 2; y <= spireTop + 6; y++) {
-    const r = 3.2 - (y - spireTop - 2) * 0.35;
+    const t = (y - spireTop - 2) / 4;          // 0 at the mouth, 1 at the crown
+    const r = 2.6 - t * 1.9;
     for (let dz = -4; dz <= 4; dz++) {
       for (let dx = -4; dx <= 4; dx++) {
-        if (Math.hypot(dx, dz) <= r && Math.hypot(dx, dz) > r - 1) world.set(CX + dx, y, CZ + dz, BRASS);
+        const dd = Math.hypot(dx, dz);
+        if (dd <= r && dd > r - 1.05) world.set(CX + dx, y, CZ + dz, BRASS);
       }
     }
   }
-  // four fins on the spire
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + 0.4;
-    for (let y = 34; y < 52; y++) {
-      const rr = 6.0 - ((y - 34) / 20) * 3;
-      world.set(Math.round(CX + Math.cos(a) * rr), y, Math.round(CZ + Math.sin(a) * rr), BONE);
+  world.set(CX, spireTop + 7, CZ, BRASS); // the clapper's chain
+  world.set(CX, spireTop + 6, CZ, BRASS);
+
+  // ---- 4b. The Moon Gate on the western reef ------------------------------
+  const gate = { x: 20, z: 64, half: 9, base: 30, rise: 15 };
+  for (const side of [-1, 1]) {
+    const gz = gate.z + side * gate.half;
+    for (let y = gate.base - 2; y <= gate.base + gate.rise; y++) {
+      const w = y < gate.base + 4 ? 3 : 2;
+      for (let dz = -w; dz <= w; dz++) for (let dx = -3; dx <= 3; dx++) {
+        const dd = Math.hypot(dx, dz);
+        if (dd > w + 0.4) continue;
+        const id = (y % 6 === 0 && dd > w - 0.6) ? MOSS : (y % 5 === 0 ? LIMESTONE : BONE);
+        world.set(gate.x + dx, y, gz + dz, id);
+      }
+    }
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) world.set(gate.x + dx, gate.base + gate.rise + 1, gz + dz, BRASS);
+  }
+  for (let i = -gate.half; i <= gate.half; i++) {
+    const y = gate.base + gate.rise - Math.round((1 - Math.cos((i / gate.half) * Math.PI * 0.5)) * 3);
+    for (let dz = -1; dz <= 1; dz++) world.set(gate.x + dz, y, gate.z + i, i === 0 ? BRASS : BONE);
+    if (Math.abs(i) % 4 === 0) world.set(gate.x, y - 1, gate.z + i, BONE);
+  }
+
+  // a basalt pier from the city's waterfront to the spire's plaza
+  for (let z = 52; z <= 74; z++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      world.set(CX + dx, 27, z, (z % 4 === 0) ? BONE : BASALT);
+      for (let y = 28; y <= 31; y++) world.set(CX + dx, y, z, AIR);
+    }
+    if (z % 6 === 0) {
+      world.set(CX - 1, 26, z, BASALT);
+      world.set(CX + 1, 26, z, BASALT);
     }
   }
 
@@ -379,33 +449,63 @@ export function generateAtoll(world, seed) {
   world.set(CX, 32, CZ, BRASS);
   bells.push({ x: CX, y: 32, z: CZ, name: 'The Spire Bell' });
 
-  // ---- 6. Coral gardens, kelp, airstones ----------------------------------
-  for (let i = 0; i < 260; i++) {
+  // ---- 6. Coral gardens, kelp forests and glowmoss ----------------------
+  const surfaceAt = (x, z) => {
+    let y = SY - 1;
+    while (y > 0 && world.get(x, y, z) === AIR) y--;
+    return y;
+  };
+  for (let i = 0; i < 300; i++) {
     const x = 8 + Math.floor(rand() * (SX - 16));
     const z = 8 + Math.floor(rand() * (SZ - 16));
     const d = dist2(x, z, CX, CZ);
-    if (d > 43) continue;
-    let y = SY - 1;
-    while (y > 0 && world.get(x, y, z) === AIR) y--;
-    if (y < 15 || y > 27) continue;
+    if (d > 58) continue;
+    const y = surfaceAt(x, z);
+    if (y < 15 || y > 30) continue;
     const ground = world.get(x, y, z);
-    if (ground !== SAND && ground !== LIMESTONE && ground !== MOSS) continue;
+    if (ground !== SAND && ground !== LIMESTONE && ground !== MOSS && ground !== BONE) continue;
     const kind = rand();
-    for (let h = 1; h <= 1 + Math.floor(rand() * 3); h++) {
-      if (kind < 0.45) world.set(x, y + h, z, CORAL);
-      else if (kind < 0.7) world.set(x, y + h, z, KELP);
-      else if (kind < 0.78) world.set(x, y + h, z, SALTGLASS);
-      else world.set(x, y + h, z, CORAL);
+    if (kind < 0.36) {
+      // a coral fan: a mound of three to eight blocks, spreading outward
+      const n = 3 + Math.floor(rand() * 6);
+      for (let k = 0; k < n; k++) {
+        const ox = Math.round((rand() - 0.5) * 3.4);
+        const oz = Math.round((rand() - 0.5) * 3.4);
+        const oy = Math.floor(rand() * 2.4);
+        const px = x + ox;
+        const pz = z + oz;
+        const py = surfaceAt(px, pz) + 1 + oy;
+        if (world.get(px, py, pz) === AIR) world.set(px, py, pz, rand() < 0.22 ? SALTGLASS : CORAL);
+      }
+    } else if (kind < 0.66) {
+      // a kelp grove: three or four tall stalks in a little clearing
+      for (let k = 0; k < 4; k++) {
+        const px = x + Math.round((rand() - 0.5) * 4);
+        const pz = z + Math.round((rand() - 0.5) * 4);
+        const base = surfaceAt(px, pz);
+        const h = 2 + Math.floor(rand() * 4);
+        for (let q = 1; q <= h; q++) if (world.get(px, base + q, pz) === AIR) world.set(px, base + q, pz, KELP);
+      }
+    } else if (kind < 0.78) {
+      world.set(x, y + 1, z, MOSS);
+    } else if (kind < 0.86) {
+      world.set(x, y + 1, z, SHELL);
     }
-    if (rand() > 0.86) world.set(x, y, z, SHELL);
   }
-  // a scatter of glowmoss on the reef's crown
-  for (let i = 0; i < 120; i++) {
+  // glowmoss and coral on the reef's crown, so the ring is not a white wall
+  for (let i = 0; i < 320; i++) {
     const x = 8 + Math.floor(rand() * (SX - 16));
     const z = 8 + Math.floor(rand() * (SZ - 16));
-    let y = SY - 1;
-    while (y > 0 && world.get(x, y, z) === AIR) y--;
-    if (world.get(x, y, z) === MOSS && rand() > 0.5) world.set(x, y + 1, z, CORAL);
+    const d = dist2(x, z, CX, CZ);
+    if (d < 34) continue;
+    const y = surfaceAt(x, z);
+    const ground = world.get(x, y, z);
+    if (y < 28) continue;
+    if (ground !== LIMESTONE && ground !== MOSS && ground !== BONE) continue;
+    const r = rand();
+    if (r < 0.14) world.set(x, y + 1, z, CORAL);
+    else if (r < 0.30) world.set(x, y, z, MOSS);
+    else if (r < 0.34) world.set(x, y + 1, z, SALTGLASS);
   }
 
   // ---- 7. Shrines around the bells ---------------------------------------

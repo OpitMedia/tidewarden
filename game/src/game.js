@@ -375,9 +375,9 @@ export class Game {
     const near = this.nearestBell();
     if (near && near.near && this.input.takePress('KeyE')) this.ringBell(near);
     if (this.stats.bells >= WIN_BELLS) {
-      const crown = { x: this.info.spire.x + 0.5, y: this.info.spire.y + 4, z: this.info.spire.z + 0.5 };
+      const crown = { x: this.info.spire.x + 0.5, y: this.info.spire.y + 3, z: this.info.spire.z + 0.5 };
       const d = Math.hypot(crown.x - this.player.pos[0], crown.z - this.player.pos[2], crown.y - this.player.pos[1]);
-      if (!this.greatBellRung && d < 4.2 && this.input.takePress('KeyE')) this.ringGreatBell();
+      if (!this.greatBellRung && d < 7.6 && this.input.takePress('KeyE')) this.ringGreatBell();
       this.beam = Math.min(1, this.beam + dt * 0.5);
     }
 
@@ -438,7 +438,7 @@ export class Game {
     const p = this.player;
     if (name === 'title') {
       // an establishing view from the south-west reef: the drowned city left, the Bellspire right
-      this.camOverride = { pos: [30, 43, 104], target: [66, 31, 42], fov: 60 };
+      this.camOverride = { pos: [26, 45, 108], target: [64, 38, 42], fov: 64 };
     } else if (name === 'play') {
       const x = 92.5;
       const z = 95.5;
@@ -468,10 +468,8 @@ export class Game {
       this.world.airstones.push({ x: 57, y: 27, z: 36 }, { x: 69, y: 27, z: 44 });
       this.camOverride = { pos: [x, this.topAt(x, z) + 2.6, z], target: [69, 28, 31], fov: 70 };
     } else if (name === 'climax') {
-      // the crown of the Bellspire, the Great Bell in the foreground, the atoll beyond
-      const x = 64.5;
-      const z = 71.5;
-      p.pos = [64.5, 60.2, 64.5];
+      // the crown of the Bellspire: the Great Bell in frame, the whole atoll beyond it
+      p.pos = [64.5, 59.2, 64.5];
       p.yaw = 0;
       p.pitch = -0.05;
       this.tide = new Tide(8);
@@ -480,7 +478,7 @@ export class Game {
       this.score = 6210;
       this.inventory[5] = 14;
       this.beam = 1;
-      this.camOverride = { pos: [x, 63.4, z], target: [64.5, 60.5, 52], fov: 66 };
+      this.camOverride = { pos: [64.5, 69, 98], target: [64.5, 57.5, 62], fov: 58 };
     }
   }
 

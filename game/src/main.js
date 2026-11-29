@@ -43,7 +43,7 @@ if (shot) {
     game.renderer.time = fixedTime;
     if (game.options.shot === 'title') {
       // a slow, fixed orbital camera so the cover is the same every run
-      game.camOverride = { pos: [30, 43, 104], target: [66, 31, 42], fov: 60 };
+      game.camOverride = { pos: [26, 45, 108], target: [64, 38, 42], fov: 64 };
     }
     game.render();
     frames++;

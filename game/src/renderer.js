@@ -15,6 +15,7 @@ uniform vec3 uSunDir;
 uniform vec3 uZenith;
 uniform vec3 uHorizon;
 uniform vec3 uSunColor;
+uniform vec3 uFogColor;
 uniform float uTime;
 uniform float uUnderwater;
 out vec4 outColor;
@@ -705,6 +706,7 @@ export class Renderer {
     gl.uniform3fv(this.skyProg.u.uZenith, PALETTE.zenith);
     gl.uniform3fv(this.skyProg.u.uHorizon, PALETTE.horizon);
     gl.uniform3fv(this.skyProg.u.uSunColor, PALETTE.sun);
+    gl.uniform3fv(this.skyProg.u.uFogColor, PALETTE.fog);
     gl.uniform1f(this.skyProg.u.uTime, this.time);
     gl.uniform1f(this.skyProg.u.uUnderwater, underwater ? 1 : 0);
     gl.bindVertexArray(this.fullVao);

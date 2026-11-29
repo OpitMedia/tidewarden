@@ -351,7 +351,7 @@ export class Renderer {
     const fb = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, fb);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const fl = gl.getAttribLocation(this.skyProg, 'aPos');
+    const fl = gl.getAttribLocation(this.skyProg.p, 'aPos');
     gl.enableVertexAttribArray(fl);
     gl.vertexAttribPointer(fl, 2, gl.FLOAT, false, 0, 0);
     this.overlayVao = gl.createVertexArray();
@@ -359,7 +359,7 @@ export class Renderer {
     const ob = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, ob);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const ol = gl.getAttribLocation(this.overlayProg, 'aPos');
+    const ol = gl.getAttribLocation(this.overlayProg.p, 'aPos');
     gl.enableVertexAttribArray(ol);
     gl.vertexAttribPointer(ol, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);

@@ -1,12 +1,12 @@
 // Capture the four judged screenshots from the real game in a desktop Chromium.
 // Run on Ubuntu with Xvfb (headful Chromium): `xvfb-run -a node tools/capture.mjs`.
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, statSync } from 'node:fs';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, statSync, readFileSync } from 'node:fs';
 
 const base = process.env.GAME_URL || 'http://127.0.0.1:8080';
 const shots = JSON.parse(readFileSync(new URL('../shots.json', import.meta.url), 'utf8'));
 mkdirSync(new URL('../screenshots', import.meta.url), { recursive: true });
+mkdirSync(new URL('../test-results', import.meta.url), { recursive: true });
 
 const browser = await chromium.launch({
   headless: false,
@@ -40,6 +40,6 @@ for (const shot of shots) {
   console.log(`  ${shot.name}: ${size} bytes at ${dims[0]}x${dims[1]}`);
 }
 
-writeFileSync(new URL('../screenshots/capture-report.json', import.meta.url), JSON.stringify(report, null, 2));
+writeFileSync(new URL('../test-results/capture-report.json', import.meta.url), JSON.stringify(report, null, 2));
 await browser.close();
 console.log('capture complete');

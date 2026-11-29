@@ -206,33 +206,33 @@ export function generateAtoll(world, seed) {
     for (let dx = -8; dx <= 8; dx++) {
       const rr = Math.hypot(dx, dz);
       if (rr > 7.4 || rr < 3.2) continue;
-      world.set(CX + dx, spireTop, CZ + dz, rr > 6.6 ? SHELL : BONE);
+      world.set(CX + dx, spireTop, CZ + dz, rr > 6.6 && (dx + dz) % 4 === 0 ? SHELL : BONE);
       if (rr > 6.9 && (dx + dz) % 2 === 0) world.set(CX + dx, spireTop + 1, CZ + dz, BONE);
     }
   }
   // four brass posts and a beam carry the Great Bell over the stairwell
-  for (const [ox, oz] of [[-4, -4], [-4, 4], [4, -4], [4, 4]]) {
-    for (let y = spireTop + 1; y <= spireTop + 7; y++) world.set(CX + ox, y, CZ + oz, BRASS);
+  for (const [ox, oz] of [[-5, -5], [-5, 5], [5, -5], [5, 5]]) {
+    for (let y = spireTop + 1; y <= spireTop + 9; y++) world.set(CX + ox, y, CZ + oz, BRASS);
   }
-  for (let i = -4; i <= 4; i++) {
-    world.set(CX + i, spireTop + 7, CZ - 4, BRASS);
-    world.set(CX + i, spireTop + 7, CZ + 4, BRASS);
-    world.set(CX - 4, spireTop + 7, CZ + i, BRASS);
-    world.set(CX + 4, spireTop + 7, CZ + i, BRASS);
+  for (let i = -5; i <= 5; i++) {
+    world.set(CX + i, spireTop + 9, CZ - 5, BRASS);
+    world.set(CX + i, spireTop + 9, CZ + 5, BRASS);
+    world.set(CX - 5, spireTop + 9, CZ + i, BRASS);
+    world.set(CX + 5, spireTop + 9, CZ + i, BRASS);
   }
-  // the Great Bell itself: a flared bronze bell hanging in the frame
-  for (let y = spireTop + 2; y <= spireTop + 6; y++) {
-    const t = (y - spireTop - 2) / 4;          // 0 at the mouth, 1 at the crown
-    const r = 2.6 - t * 1.9;
+  // the Great Bell: a solid bronze bell with a flared mouth and a narrow crown
+  const bellProfile = [2.9, 2.5, 1.9, 1.35, 0.85];
+  for (let k = 0; k < bellProfile.length; k++) {
+    const y = spireTop + 3 + k;
+    const r = bellProfile[k];
     for (let dz = -4; dz <= 4; dz++) {
       for (let dx = -4; dx <= 4; dx++) {
-        const dd = Math.hypot(dx, dz);
-        if (dd <= r && dd > r - 1.05) world.set(CX + dx, y, CZ + dz, BRASS);
+        if (Math.hypot(dx, dz) <= r) world.set(CX + dx, y, CZ + dz, BRASS);
       }
     }
   }
-  world.set(CX, spireTop + 7, CZ, BRASS); // the clapper's chain
-  world.set(CX, spireTop + 6, CZ, BRASS);
+  world.set(CX, spireTop + 8, CZ, BRASS); // the crown and its chain
+  world.set(CX, spireTop + 2, CZ, BRASS); // the clapper below the mouth
 
   // ---- 4b. The Moon Gate on the western reef ------------------------------
   const gate = { x: 20, z: 64, half: 9, base: 30, rise: 15 };

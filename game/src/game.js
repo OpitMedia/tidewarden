@@ -375,7 +375,7 @@ export class Game {
     const near = this.nearestBell();
     if (near && near.near && this.input.takePress('KeyE')) this.ringBell(near);
     if (this.stats.bells >= WIN_BELLS) {
-      const crown = { x: this.info.spire.x + 0.5, y: this.info.spire.y + 3, z: this.info.spire.z + 0.5 };
+      const crown = { x: this.info.spire.x + 0.5, y: this.info.spire.y + 4.5, z: this.info.spire.z + 0.5 };
       const d = Math.hypot(crown.x - this.player.pos[0], crown.z - this.player.pos[2], crown.y - this.player.pos[1]);
       if (!this.greatBellRung && d < 7.6 && this.input.takePress('KeyE')) this.ringGreatBell();
       this.beam = Math.min(1, this.beam + dt * 0.5);
@@ -451,6 +451,8 @@ export class Game {
       this.stats.bells = 2;
       this.score = 2110;
       this.inventory[5] = 7;
+      this.stats.salt = 7;
+      this.stats.mined = 34;
       // look across the lagoon at the drowned city and the spire behind it
       this.camOverride = { pos: [x, this.topAt(x, z) + 2.7, z], target: [58, 30.5, 44], fov: 68 };
     } else if (name === 'flood') {
@@ -465,6 +467,8 @@ export class Game {
       this.stats.bells = 3;
       this.score = 3480;
       this.inventory[5] = 11;
+      this.stats.salt = 11;
+      this.stats.mined = 58;
       this.world.airstones.push({ x: 57, y: 27, z: 36 }, { x: 69, y: 27, z: 44 });
       this.camOverride = { pos: [x, this.topAt(x, z) + 2.6, z], target: [69, 28, 31], fov: 70 };
     } else if (name === 'climax') {
@@ -477,8 +481,10 @@ export class Game {
       this.stats.bells = 6;
       this.score = 6210;
       this.inventory[5] = 14;
+      this.stats.salt = 14;
+      this.stats.mined = 132;
       this.beam = 1;
-      this.camOverride = { pos: [64.5, 69, 98], target: [64.5, 57.5, 62], fov: 58 };
+      this.camOverride = { pos: [64.5, 63.5, 88], target: [64.5, 61, 64], fov: 62 };
     }
   }
 

@@ -49,7 +49,7 @@ void main(){
   // thin, high cloud bands
   float cl = fbm(vec2(atan(dir.z, dir.x) * 2.1, dir.y * 9.0) + vec2(uTime*0.006, 0.0));
   float band = smoothstep(0.56, 0.80, cl) * smoothstep(0.02, 0.18, dir.y) * (1.0 - smoothstep(0.50, 0.85, dir.y));
-  col = mix(col, mix(uHorizon, vec3(1.0,0.96,0.90), 0.6), band * 0.55);
+  col = mix(col, mix(uHorizon, vec3(1.0,0.96,0.90), 0.6), band * 0.34);
 
   // beyond the sea's edge: deep water, not a brown void
   col = mix(col, mix(vec3(0.09,0.24,0.30), uHorizon * 0.55, 0.35), smoothstep(0.0, -0.035, dir.y));
@@ -96,11 +96,11 @@ void main(){
   vec3 n = normalize(vNormal);
   float sun = max(dot(n, uSunDir), 0.0);
   float sky = 0.22 + vSky * 0.78;
-  vec3 warmSun = vec3(1.10, 1.00, 0.84);
-  vec3 coolShadow = vec3(0.62, 0.76, 0.98);
-  vec3 col = vColor * (0.16 + sky * 0.30) * coolShadow;
-  col += vColor * warmSun * sun * (0.52 + vSky * 0.62);
-  col *= 0.52 + 0.48 * vAO;
+  vec3 warmSun = vec3(1.10, 1.00, 0.86);
+  vec3 coolShadow = vec3(0.84, 0.92, 1.02);
+  vec3 col = vColor * (0.40 + sky * 0.26) * coolShadow;
+  col += vColor * warmSun * sun * (0.46 + vSky * 0.52);
+  col *= 0.56 + 0.44 * vAO;
 
   // a touch of saturation, so limestone, coral and moss keep their identities
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
@@ -108,9 +108,9 @@ void main(){
 
   // per-block stone variation, then a soft bevel so every block reads as a block
   vec3 cell = floor(vWorld);
-  float blockTone = hash(cell) * 0.16 - 0.08;
+  float blockTone = hash(cell) * 0.08 - 0.04;
   vec3 fine = floor(vWorld * 8.0);
-  float grain = hash(fine) * 0.09 - 0.045;
+  float grain = hash(fine) * 0.07 - 0.035;
   col *= 1.0 + blockTone + grain;
   vec3 an = abs(n);
   vec2 uv = an.x > 0.5 ? vWorld.zy : (an.y > 0.5 ? vWorld.xz : vWorld.xy);
@@ -186,18 +186,18 @@ void main(){
   col = mix(col, uFogColor * 1.02, fres * 0.45);
 
   vec3 h = normalize(view + uSunDir);
-  float spec = pow(max(dot(n, h), 0.0), 110.0);
-  col += uSunColor * spec * 1.9;
+  float spec = pow(max(dot(n, h), 0.0), 220.0);
+  col += uSunColor * spec * 1.15;
 
   // shoreline foam and lace
   float shore = 1.0 - smoothstep(0.0, 1.4, uLevel - terrain);
   float lace = sin(vWorld.x * 3.2 + uTime * 1.4) * sin(vWorld.z * 3.0 - uTime * 1.1);
   col = mix(col, vec3(0.94,0.99,0.97), shore * (0.45 + 0.25 * lace));
-  float sparkle = pow(max(0.0, sin(vWorld.x * 2.7 + uTime) * sin(vWorld.z * 2.3 - uTime * 1.3)), 14.0);
-  col += vec3(1.0,0.98,0.9) * sparkle * 0.18;
+  float sparkle = pow(max(0.0, sin(vWorld.x * 2.7 + uTime) * sin(vWorld.z * 2.3 - uTime * 1.3)), 18.0);
+  col += vec3(1.0,0.98,0.9) * sparkle * 0.07;
 
   float dist = length(vWorld - uCam);
-  col = mix(col, uFogColor, clamp(1.0 - exp(-dist * 0.004), 0.0, 0.8));
+  col = mix(col, uFogColor, clamp(1.0 - exp(-dist * 0.0055), 0.0, 0.94));
   outColor = vec4(col, mix(0.62, 0.90, depth) * (1.0 - fres * 0.15) + shore * 0.1);
 }`;
 

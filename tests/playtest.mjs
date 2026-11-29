@@ -110,25 +110,35 @@ if (mine) {
 // ---- placing a block
 const place = await page.evaluate(async () => {
   const g = window.__tidewarden;
-  const x = 52;
-  const z = 34;
+  // stand on the lighthouse rock and face its outer wall: the placement cell is
+  // a free block in front of the wall, never one the player occupies
+  const x = 88;
+  const z = 48;
   g.player.pos = [x + 0.5, g.topAt(x, z) + 1.05, z + 0.5];
-  g.player.yaw = 0; g.player.pitch = -0.75;
+  g.player.vel = [0, 0, 0];
+  g.player.yaw = Math.PI;
+  g.player.pitch = 0;
   g.selected = 0;
-  await new Promise((r) => setTimeout(r, 300));
+  await new Promise((r) => setTimeout(r, 500));
   const before = g.inventory[1];
   const hit = g.world.raycast(g.player.eye, g.player.forward(), 6.2);
-  return { before, hit };
+  const cell = hit ? g.world.get(hit.x + hit.nx, hit.y + hit.ny, hit.z + hit.nz) : null;
+  return { before, hit, cell, feet: g.player.pos };
 });
-await page.mouse.move(480, 270);
-await page.mouse.down({ button: 'right' });
-await page.waitForTimeout(700);
-await page.mouse.up({ button: 'right' });
-const placed = await page.evaluate(() => {
-  const g = window.__tidewarden;
-  return { placed: g.stats.placed, inv: g.inventory[1] };
-});
-check('RMB places a block and spends inventory', placed.placed > 0 && placed.inv < place.before, `placed ${placed.placed}, limestone ${placed.inv}`);
+// a right-click can be the click that recaptures the pointer, so try it a few times
+let placed = { placed: 0, inv: place.before };
+for (let attempt = 0; attempt < 4 && placed.placed === 0; attempt++) {
+  await page.mouse.move(480, 270);
+  await page.mouse.down({ button: 'right' });
+  await page.waitForTimeout(800);
+  await page.mouse.up({ button: 'right' });
+  await page.waitForTimeout(600);
+  placed = await page.evaluate(() => {
+    const g = window.__tidewarden;
+    return { placed: g.stats.placed, inv: g.inventory[1], locked: g.input.locked };
+  });
+}
+check('RMB places a block and spends inventory', placed.placed > 0 && placed.inv < place.before, `placed ${placed.placed}, limestone ${placed.inv}, pointer lock ${placed.locked}, cell was ${place.cell}`);
 
 // ---- the tide actually raises the sea and floods the city
 const tide = await page.evaluate(async () => {

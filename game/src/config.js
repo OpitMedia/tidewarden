@@ -42,16 +42,17 @@ export const PLAYER = {
 export const WIN_BELLS = 6;
 
 export const PALETTE = {
-  zenith: [0.16, 0.40, 0.55],
-  horizon: [1.0, 0.78, 0.55],
-  sun: [1.0, 0.88, 0.66],
-  fog: [0.66, 0.84, 0.86],
-  deepWater: [0.05, 0.27, 0.33],
-  shallowWater: [0.22, 0.74, 0.70],
+  zenith: [0.10, 0.30, 0.48],
+  horizon: [1.0, 0.76, 0.50],
+  sun: [1.0, 0.93, 0.78],
+  fog: [0.72, 0.87, 0.88],
+  deepWater: [0.03, 0.22, 0.30],
+  shallowWater: [0.22, 0.78, 0.72],
   foam: [0.95, 1.0, 0.98],
 };
 
-export const SUN_DIR = normalize([-0.42, 0.36, -0.84]);
+// Mid-morning: enough altitude that the reef is lit and its shadows are short.
+export const SUN_DIR = normalize([-0.36, 0.58, -0.73]);
 
 function normalize(v) {
   const l = Math.hypot(v[0], v[1], v[2]);

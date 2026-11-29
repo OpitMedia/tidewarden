@@ -34,28 +34,27 @@ void main(){
   vec2 ndc = vUv * 2.0 - 1.0;
   vec4 far = uInvViewProj * vec4(ndc, 1.0, 1.0);
   vec3 dir = normalize(far.xyz / far.w - uCam);
-  float h = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
-  float horizon = pow(1.0 - abs(dir.y), 5.0);
-  vec3 col = mix(uHorizon, uZenith, pow(clamp(dir.y,0.0,1.0), 0.55));
-  col = mix(col, uHorizon * 1.12, horizon * 0.65);
+  float h = clamp(dir.y, 0.0, 1.0);
+  vec3 low = uHorizon;
+  vec3 mid = mix(uHorizon, uZenith, 0.55) * vec3(0.94, 0.99, 1.02);
+  vec3 col = mix(low, mid, smoothstep(0.0, 0.22, h));
+  col = mix(col, uZenith, smoothstep(0.22, 0.85, h));
 
   float sunDot = max(dot(dir, uSunDir), 0.0);
-  col += uSunColor * pow(sunDot, 900.0) * 3.2;
-  col += uSunColor * pow(sunDot, 18.0) * 0.32;
-  col += uSunColor * pow(sunDot, 4.0) * 0.10;
+  col += uSunColor * pow(sunDot, 1400.0) * 5.0;
+  col += uSunColor * pow(sunDot, 42.0) * 0.55;
+  col += uSunColor * pow(sunDot, 6.0) * 0.18;
+  col += uHorizon * pow(1.0 - abs(dir.y - 0.02), 12.0) * 0.30;
 
-  // high cloud bands, stretched and warm
-  float cl = fbm(vec2(atan(dir.z, dir.x) * 2.4, dir.y * 7.0) + vec2(uTime*0.01, 0.0));
-  float band = smoothstep(0.52, 0.78, cl) * smoothstep(-0.02, 0.30, dir.y) * (1.0 - smoothstep(0.55, 0.95, dir.y));
-  col = mix(col, mix(uHorizon, vec3(1.0,0.94,0.88), 0.55), band * 0.5);
+  // thin, high cloud bands
+  float cl = fbm(vec2(atan(dir.z, dir.x) * 2.1, dir.y * 9.0) + vec2(uTime*0.006, 0.0));
+  float band = smoothstep(0.56, 0.80, cl) * smoothstep(0.02, 0.18, dir.y) * (1.0 - smoothstep(0.50, 0.85, dir.y));
+  col = mix(col, mix(uHorizon, vec3(1.0,0.96,0.90), 0.6), band * 0.55);
 
-  // below the horizon: the sea's haze, never a hard edge
-  if (dir.y < 0.0) {
-    vec3 sea = mix(uHorizon * 0.5, uZenith * 0.28, clamp(-dir.y*2.0, 0.0, 1.0));
-    col = mix(col, sea, smoothstep(0.0, -0.10, dir.y));
-  }
-  // underwater: the sky becomes a bright ceiling
-  col = mix(col, vec3(0.05,0.34,0.39) * (0.55 + h*0.7), uUnderwater * 0.92);
+  // beyond the sea's edge: deep water, not a brown void
+  col = mix(col, mix(vec3(0.09,0.24,0.30), uHorizon * 0.55, 0.35), smoothstep(0.0, -0.035, dir.y));
+  // underwater: the sky becomes a bright, moving ceiling
+  col = mix(col, vec3(0.06,0.38,0.42) * (0.5 + h*0.85), uUnderwater * 0.92);
   outColor = vec4(col, 1.0);
 }`;
 
@@ -96,29 +95,32 @@ float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.
 void main(){
   vec3 n = normalize(vNormal);
   float sun = max(dot(n, uSunDir), 0.0);
-  float sky = 0.30 + vSky * 0.70;
-  float shade = 0.26 + sky * 0.36 + sun * 0.92;
-  shade *= 0.58 + 0.42 * vAO;
+  float sky = 0.22 + vSky * 0.78;
+  vec3 warmSun = vec3(1.10, 1.00, 0.84);
+  vec3 coolShadow = vec3(0.62, 0.76, 0.98);
+  vec3 col = vColor * (0.16 + sky * 0.30) * coolShadow;
+  col += vColor * warmSun * sun * (0.52 + vSky * 0.62);
+  col *= 0.52 + 0.48 * vAO;
 
-  vec3 col = vColor * shade;
-  col += vColor * sun * vSky * 0.22;
   // a touch of saturation, so limestone, coral and moss keep their identities
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col = mix(vec3(luma), col, 1.16);
+  col = mix(vec3(luma), col, 1.22);
 
-  // per-face grain, then a soft bevel so every block reads as a block
-  vec3 cell = floor(vWorld * 8.0);
-  float grain = hash(cell) * 0.11 - 0.055;
-  col *= 1.0 + grain;
+  // per-block stone variation, then a soft bevel so every block reads as a block
+  vec3 cell = floor(vWorld);
+  float blockTone = hash(cell) * 0.16 - 0.08;
+  vec3 fine = floor(vWorld * 8.0);
+  float grain = hash(fine) * 0.09 - 0.045;
+  col *= 1.0 + blockTone + grain;
   vec3 an = abs(n);
   vec2 uv = an.x > 0.5 ? vWorld.zy : (an.y > 0.5 ? vWorld.xz : vWorld.xy);
   vec2 f = fract(uv);
   float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-  col *= mix(0.66, 1.0, smoothstep(0.0, 0.10, edge));
+  col *= mix(0.58, 1.0, smoothstep(0.0, 0.075, edge));
 
-  // strata in the limestone, a little life on the open faces
-  float strata = sin(vWorld.y * 3.1 + hash(cell) * 2.0) * 0.03;
-  col *= 1.0 + strata * smoothstep(0.4, 0.9, vSky);
+  // horizontal strata, strongest on the vertical faces of pale stone
+  float strata = sin(vWorld.y * 2.4 + blockTone * 9.0) * 0.045;
+  col *= 1.0 + strata * (1.0 - an.y) * smoothstep(0.3, 0.9, vSky);
 
   col += vColor * vGlow * (0.55 + 0.25 * sin(uTime * 1.6 + vWorld.x * 0.7 + vWorld.z * 0.9));
 
@@ -131,9 +133,10 @@ void main(){
   }
 
   float dist = length(vWorld - uCam);
-  float fog = 1.0 - exp(-dist * 0.0042);
-  fog = pow(fog, 1.4);
-  col = mix(col, uFogColor, clamp(fog, 0.0, 0.88));
+  float fog = 1.0 - exp(-dist * 0.0026);
+  fog = pow(fog, 1.7);
+  vec3 fogCol = uFogColor * mix(vec3(1.02,0.98,0.93), vec3(1.0), smoothstep(20.0, 55.0, vWorld.y));
+  col = mix(col, fogCol, clamp(fog, 0.0, 0.80));
   outColor = vec4(col, 1.0);
 }`;
 
@@ -166,24 +169,25 @@ uniform sampler2D uHeights;
 out vec4 outColor;
 void main(){
   vec2 q = vWorld.xz / vec2(${SX}.0, ${SZ}.0);
-  if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) discard;
-  float terrain = texture(uHeights, q).r * 72.0;
+  float inside = step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0);
+  // outside the atoll the sea floor is the open ocean, never a hole in the world
+  float terrain = mix(-6.0, texture(uHeights, clamp(q, 0.0, 1.0)).r * 72.0, inside);
   if (terrain > uLevel - 0.15) discard;
 
   vec3 view = normalize(uCam - vWorld);
   float fres = pow(1.0 - clamp(view.y, 0.0, 1.0), 2.4);
   vec3 n = normalize(vec3(
-    sin(vWorld.x * 0.55 + uTime * 1.1) * 0.10,
+    sin(vWorld.x * 0.55 + uTime * 1.1) * 0.12 + sin(vWorld.z * 0.9 + uTime * 0.6) * 0.05,
     1.0,
-    cos(vWorld.z * 0.48 - uTime * 0.9) * 0.10));
+    cos(vWorld.z * 0.48 - uTime * 0.9) * 0.12 + cos(vWorld.x * 0.8 - uTime * 0.5) * 0.05));
 
-  float depth = clamp((uLevel - terrain) / 8.0, 0.0, 1.0);
-  vec3 col = mix(uShallow, uDeep, depth * 0.9);
-  col = mix(col, uFogColor * 1.05, fres * 0.55);
+  float depth = clamp((uLevel - terrain) / 7.0, 0.0, 1.0);
+  vec3 col = mix(uShallow, uDeep, depth * 0.95);
+  col = mix(col, uFogColor * 1.02, fres * 0.45);
 
   vec3 h = normalize(view + uSunDir);
-  float spec = pow(max(dot(n, h), 0.0), 220.0);
-  col += uSunColor * spec * 1.6;
+  float spec = pow(max(dot(n, h), 0.0), 110.0);
+  col += uSunColor * spec * 1.9;
 
   // shoreline foam and lace
   float shore = 1.0 - smoothstep(0.0, 1.4, uLevel - terrain);
@@ -469,13 +473,14 @@ export class Renderer {
 
   buildWater() {
     const gl = this.gl;
+    // Big enough that the sea runs to the horizon, still cheap to tessellate.
     const N = 96;
     const verts = [];
     const idx = [];
-    const spanX = SX + 40;
-    const spanZ = SZ + 40;
-    const ox = -20;
-    const oz = -20;
+    const spanX = SX + 520;
+    const spanZ = SZ + 520;
+    const ox = -260;
+    const oz = -260;
     for (let z = 0; z <= N; z++) {
       for (let x = 0; x <= N; x++) {
         verts.push(ox + (x / N) * spanX, oz + (z / N) * spanZ);

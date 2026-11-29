@@ -51,8 +51,9 @@ export const PALETTE = {
   foam: [0.95, 1.0, 0.98],
 };
 
-// Mid-morning: enough altitude that the reef is lit and its shadows are short.
-export const SUN_DIR = normalize([-0.36, 0.58, -0.73]);
+// Mid-morning sun in the south-east: the atoll's seaward faces are lit, and the
+// cameras that look north-west across the lagoon see sunlit stone, not shadow.
+export const SUN_DIR = normalize([0.46, 0.62, 0.64]);
 
 function normalize(v) {
   const l = Math.hypot(v[0], v[1], v[2]);

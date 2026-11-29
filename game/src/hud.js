@@ -97,7 +97,7 @@ export class Hud {
     this.el.bar.style.width = `${Math.round(tide.breath * 100)}%`;
     this.el.depth.textContent = depth > 0.4
       ? `SEA LEVEL ${tide.level.toFixed(1)}  ·  ${depth.toFixed(1)}m BELOW`
-      : `SEA LEVEL ${tide.level.toFixed(1)}  ·  DRY`;
+      : `SEA LEVEL ${tide.level.toFixed(1)}  ·  ABOVE THE TIDE`;
 
     const oxygenPct = Math.max(0, Math.round((player.oxygen / player.maxOxygen) * 100));
     this.el.oxy.textContent = String(oxygenPct);

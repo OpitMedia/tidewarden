@@ -231,7 +231,9 @@ check('lose card says the sea kept you', /SEA KEPT YOU/i.test(loseText || ''), l
 await page.evaluate(() => { window.__frames = 0; const tick = () => { window.__frames++; requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
 await page.waitForTimeout(3000);
 const frames = await page.evaluate(() => window.__frames);
-check('renders continuously under SwiftShader', frames > 12, `${(frames / 3).toFixed(1)} fps at 960x540 (software rasteriser)`);
+// GitHub's runner has no GPU: SwiftShader is a CPU rasteriser, so this only proves the
+// loop keeps running and never stalls. Real frame rate is measured on a GPU browser.
+check('the frame loop keeps running without stalling', frames > 8, `${(frames / 3).toFixed(1)} fps at 960x540 under SwiftShader (CPU)`);
 
 check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 

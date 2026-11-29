@@ -456,12 +456,12 @@ export class Game {
       // look across the lagoon at the drowned city and the spire behind it
       this.camOverride = { pos: [x, this.topAt(x, z) + 2.7, z], target: [58, 30.5, 44], fov: 68 };
     } else if (name === 'flood') {
-      // on a rooftop above the flood, looking down the street to the broken arch
-      const x = 50.5;
-      const z = 49.5;
+      // on a rooftop at the city's edge, looking back across the flooded street
+      const x = 76;
+      const z = 26;
       p.pos = [x, this.topAt(x, z) + 1.1, z];
-      p.yaw = Math.atan2(70 - x, 32 - z);
-      p.pitch = -0.16;
+      p.yaw = Math.atan2(54 - x, 54 - z);
+      p.pitch = -0.18;
       this.tide = new Tide(TIDE.period * 0.66);
       for (const i of [2, 3, 4]) this.bells[i].rung = true;
       this.stats.bells = 3;
@@ -469,8 +469,8 @@ export class Game {
       this.inventory[5] = 11;
       this.stats.salt = 11;
       this.stats.mined = 58;
-      this.world.airstones.push({ x: 57, y: 27, z: 36 }, { x: 69, y: 27, z: 44 });
-      this.camOverride = { pos: [x, this.topAt(x, z) + 2.6, z], target: [69, 28, 31], fov: 70 };
+      this.world.airstones.push({ x: 64, y: 27, z: 42 }, { x: 70, y: 27, z: 34 });
+      this.camOverride = { pos: [x, this.topAt(x, z) + 3.1, z], target: [56, 28, 56], fov: 72 };
     } else if (name === 'climax') {
       // the crown of the Bellspire: the Great Bell in frame, the whole atoll beyond it
       p.pos = [64.5, 59.2, 64.5];
@@ -484,7 +484,7 @@ export class Game {
       this.stats.salt = 14;
       this.stats.mined = 132;
       this.beam = 1;
-      this.camOverride = { pos: [64.5, 63.5, 88], target: [64.5, 61, 64], fov: 62 };
+      this.camOverride = { pos: [78, 63.5, 88], target: [64.5, 57.5, 54], fov: 64 };
     }
   }
 

@@ -49,10 +49,11 @@ void main(){
   // thin, high cloud bands
   float cl = fbm(vec2(atan(dir.z, dir.x) * 2.1, dir.y * 9.0) + vec2(uTime*0.006, 0.0));
   float band = smoothstep(0.56, 0.80, cl) * smoothstep(0.02, 0.18, dir.y) * (1.0 - smoothstep(0.50, 0.85, dir.y));
-  col = mix(col, mix(uHorizon, vec3(1.0,0.96,0.90), 0.6), band * 0.34);
+  col = mix(col, mix(uHorizon, vec3(1.0,0.96,0.90), 0.6), band * 0.20);
 
-  // beyond the sea's edge: deep water, not a brown void
-  col = mix(col, mix(vec3(0.09,0.24,0.30), uHorizon * 0.55, 0.35), smoothstep(0.0, -0.035, dir.y));
+  // below the true horizon: haze that meets the sea, never a dark band
+  vec3 belowSea = mix(vec3(0.34, 0.58, 0.63), uHorizon * 0.75, 0.45);
+  col = mix(col, belowSea, smoothstep(0.005, -0.02, dir.y));
   // underwater: the sky becomes a bright, moving ceiling
   col = mix(col, vec3(0.06,0.38,0.42) * (0.5 + h*0.85), uUnderwater * 0.92);
   outColor = vec4(col, 1.0);
@@ -474,13 +475,13 @@ export class Renderer {
   buildWater() {
     const gl = this.gl;
     // Big enough that the sea runs to the horizon, still cheap to tessellate.
-    const N = 96;
+    const N = 128;
     const verts = [];
     const idx = [];
-    const spanX = SX + 520;
-    const spanZ = SZ + 520;
-    const ox = -260;
-    const oz = -260;
+    const spanX = 1500;
+    const spanZ = 1500;
+    const ox = -700;
+    const oz = -700;
     for (let z = 0; z <= N; z++) {
       for (let x = 0; x <= N; x++) {
         verts.push(ox + (x / N) * spanX, oz + (z / N) * spanZ);
